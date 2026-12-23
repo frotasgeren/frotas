@@ -78,16 +78,17 @@ begin
   Saldo := TotalReceitas - TotalCustos;
   H := '<div class="report-wide"><h1>Relat&oacute;rio de utiliza&ccedil;&atilde;o e despesas da frota</h1>' +
     '<p class="small">Per&iacute;odo: ' + Html(A) + ' a ' + Html(B) + '</p>' +
-    '<div class="summary"><b>Resumo do per&iacute;odo</b><br>' +
-    Format('Viagens: %.0f &nbsp; | &nbsp; Km registrados: %.0f &nbsp; | &nbsp; ' +
-      'Receitas: R$ %.2f &nbsp; | &nbsp; Custos: R$ %.2f &nbsp; | &nbsp; ' +
-      'Saldo: R$ %.2f',
-      [TotalViagens, TotalKm, TotalReceitas, TotalCustos, Saldo]) + '</div>' +
+    '<p class="small">Emitido em: ' + Html(DateTimeToStr(Now)) + '</p>' +
+    '<table class="summary"><thead><tr><th>Viagens</th><th>Km registrados</th>' +
+    '<th>Receitas (R$)</th><th>Custos (R$)</th><th>Saldo (R$)</th></tr></thead><tbody><tr>' +
+    Format('<td>%.0f</td><td>%.0f</td><td>%.2f</td><td>%.2f</td><td>%.2f</td>',
+      [TotalViagens, TotalKm, TotalReceitas, TotalCustos, Saldo]) +
+    '</tr></tbody></table>' +
     '<h2>Detalhamento por ve&iacute;culo</h2>' +
     '<table><thead><tr><th>Placa</th><th>Viagens</th><th>Km</th>' +
     '<th>M&eacute;dia km/l</th><th>Receitas (R$)</th><th>Despesas (R$)</th>' +
     '<th>Manuten&ccedil;&atilde;o (R$)</th><th>Custo/km (R$)</th>' +
-    '<th>Saldo (R$)</th><th>Custos</th></tr></thead><tbody>';
+    '<th>Saldo (R$)</th><th>Custo relativo</th></tr></thead><tbody>';
   T[0].First;
   while not T[0].Eof do
   begin

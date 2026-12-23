@@ -50,37 +50,39 @@ begin
   BorderStyle := bsSizeable;
   ClientWidth := 960;
   ClientHeight := 620;
-  Color := clWhite;
+  Color := clBtnFace;
   Font.Name := 'Tahoma';
+  Font.Size := 9;
   if ExibirManutencao then Caption := 'Painel de manuten' + #231 + #227 + 'o'
   else Caption := 'Disponibilidade da frota';
 
   Cabecalho := TPanel.Create(Self);
   Cabecalho.Parent := Self;
   Cabecalho.Align := alTop;
-  Cabecalho.Height := 84;
+  Cabecalho.Height := 56;
   Cabecalho.BevelOuter := bvNone;
-  Cabecalho.Color := clNavy;
+  Cabecalho.Color := clBtnFace;
   Titulo := TLabel.Create(Self);
   Titulo.Parent := Cabecalho;
   Titulo.Font.Name := 'Tahoma';
-  Titulo.Font.Size := 18;
+  Titulo.Font.Size := 13;
   Titulo.Font.Style := [fsBold];
-  Titulo.Font.Color := clWhite;
-  Titulo.SetBounds(18, 12, 700, 30);
+  Titulo.Font.Color := clWindowText;
+  Titulo.SetBounds(18, 6, 700, 22);
   if ExibirManutencao then Titulo.Caption := 'Painel de manuten' + #231 + #227 + 'o'
   else Titulo.Caption := 'Disponibilidade da frota';
   Texto := TLabel.Create(Self);
   Texto.Parent := Cabecalho;
   Texto.Font.Name := 'Tahoma';
-  Texto.Font.Color := clWhite;
+  Texto.Font.Size := 8;
+  Texto.Font.Color := clGray;
   if ExibirManutencao then
     Texto.Caption := 'Intervalos de troca, ordens em aberto e manuten' + #231 +
     #245 + 'es conclu' + #237 + 'das.'
   else
     Texto.Caption := 'Situa' + #231 + #227 + 'o dos ve' + #237 + 'culos e consumo m' +
       #233 + 'dio das ' + #250 + 'ltimas viagens.';
-  Texto.SetBounds(20, 50, 820, 18);
+  Texto.SetBounds(20, 32, 820, 16);
 
   Rodape := TPanel.Create(Self);
   Rodape.Parent := Self;

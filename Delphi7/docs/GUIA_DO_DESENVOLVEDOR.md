@@ -132,9 +132,13 @@ validar com a planilha operacional.
 
 ## Impressão
 
-Autorização de saída e relatórios são produzidos em HTML e dependem do
-navegador para imprimir ou salvar como PDF. O cabeçalho do IF Baiano é textual;
-não havia logotipo institucional validado entre os arquivos fornecidos.
+Autorização de saída, relatórios e tabelas são produzidos em HTML e dependem do
+navegador para imprimir ou salvar como PDF. O cabeçalho reproduz a identificação
+institucional do PDF de referência e usa o brasão nele fornecido em
+`imagens/brasao-republica.jpg`; mantenha esse caminho relativo ao diretório
+`dados`, onde os HTMLs são gerados. O corpo da autorização é um modelo do
+sistema e deve ser conferido pelo setor contra o formulário institucional
+aprovado antes de uso oficial.
 
 ## Empacotamento
 

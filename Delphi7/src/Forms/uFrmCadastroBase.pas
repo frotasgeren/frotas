@@ -341,28 +341,30 @@ begin
   ClientHeight := 680;
   Color := clBtnFace;
   Font.Name := 'Tahoma';
+  Font.Size := 9;
   IDs := TStringList.Create;
 
   HeaderPanel := TPanel.Create(Self);
   HeaderPanel.Parent := Self;
   HeaderPanel.Align := alTop;
-  HeaderPanel.Height := 72;
+  HeaderPanel.Height := 52;
   HeaderPanel.BevelOuter := bvNone;
-  HeaderPanel.Color := clNavy;
+  HeaderPanel.Color := clBtnFace;
   L := TLabel.Create(Self);
   L.Parent := HeaderPanel;
   L.Caption := Nomes[Tab];
   L.Font.Name := 'Tahoma';
-  L.Font.Size := 18;
+  L.Font.Size := 13;
   L.Font.Style := [fsBold];
-  L.Font.Color := clWhite;
-  L.SetBounds(18, 12, 700, 28);
+  L.Font.Color := clWindowText;
+  L.SetBounds(18, 6, 700, 22);
   SubTitle := TLabel.Create(Self);
   SubTitle.Parent := HeaderPanel;
   SubTitle.Caption := 'Pesquise um registro, selecione-o para consultar ou use Novo para cadastrar.';
   SubTitle.Font.Name := 'Tahoma';
-  SubTitle.Font.Color := clWhite;
-  SubTitle.SetBounds(20, 45, 850, 18);
+  SubTitle.Font.Size := 8;
+  SubTitle.Font.Color := clGray;
+  SubTitle.SetBounds(20, 31, 850, 16);
 
   TopPanel := TPanel.Create(Self);
   TopPanel.Parent := Self;
@@ -396,7 +398,7 @@ begin
   L.Align := alTop;
   L.Caption := '  Registros encontrados';
   L.Font.Style := [fsBold];
-  L.Font.Color := clNavy;
+  L.Font.Color := clWindowText;
   L.Height := 34;
   RecordList := TListBox.Create(Self);
   RecordList.Parent := LeftPanel;
@@ -426,7 +428,8 @@ begin
   if Tab = 6 then
   begin
     Botao(Self, BottomPanel, 'Imprimir autoriza' + #231 + #227 + 'o', 456, 9, 142, 30, Autorizacao);
-    with Botao(Self, BottomPanel, 'Formulario em branco', 604, 9, 150, 30, Autorizacao) do Tag := 1;
+    with Botao(Self, BottomPanel, 'Formul' + #225 + 'rio em branco',
+      604, 9, 150, 30, Autorizacao) do Tag := 1;
   end;
   if Tab = 9 then
   begin
@@ -1096,8 +1099,12 @@ var
     Valor := '&nbsp;';
     if not EmBranco and not T[6].FieldByName(Nome).IsNull then
       Valor := Html(T[6].FieldByName(Nome).AsString);
-    Result := '<div class="field"><label>' + Rotulo +
-      '</label><strong>' + Valor + '</strong></div>';
+    Result := '<td class="field"><label>' + Rotulo +
+      '</label><strong>' + Valor + '</strong></td>';
+  end;
+  function Linha(const Campos: string): string;
+  begin
+    Result := '<table class="form-row"><tr>' + Campos + '</tr></table>';
   end;
 begin
   EmBranco := TButton(Sender).Tag = 1;
@@ -1108,32 +1115,32 @@ begin
   end;
   H := '<div class="document-title"><h1>AUTORIZA&Ccedil;&Atilde;O DE SA&Iacute;DA E USO DE VE&Iacute;CULO OFICIAL</h1>' +
     '<p>Documento para autoriza&ccedil;&atilde;o e controle da viagem</p></div>' +
-    '<div class="form-row">' + Campo('Numero', 'N&uacute;mero da viagem') +
-    Campo('Solicitante', 'Solicitante / setor') + '</div>' +
-    '<div class="form-row">' + Campo('Destino', 'Destino') +
-    Campo('Origem', 'Origem') + '</div>' +
-    '<div class="form-row">' + Campo('Motivo', 'Finalidade da viagem') + '</div>' +
-    '<h2>Per&iacute;odo solicitado</h2><div class="form-row">' +
+    Linha(Campo('Numero', 'N&uacute;mero da viagem') +
+    Campo('Solicitante', 'Solicitante / setor')) +
+    Linha(Campo('Destino', 'Destino') + Campo('Origem', 'Origem')) +
+    Linha(Campo('Motivo', 'Finalidade da viagem')) +
+    '<h2>Per&iacute;odo solicitado</h2>' + Linha(
     Campo('Inicio', 'Data de sa&iacute;da') + Campo('Saida', 'Hora de sa&iacute;da') +
     Campo('Termino', 'Data prevista de retorno') +
-    Campo('Retorno', 'Hora prevista de retorno') + '</div>' +
-    '<h2>Veiculo e execucao</h2><div class="form-row">' +
-    Campo('Veiculo', 'Veiculo / placa') + Campo('Motorista', 'Motorista') +
-    Campo('Ocupantes', 'N&uacute;mero de ocupantes') + '</div>' +
-    '<div class="form-row">' + Campo('KmIni', 'Od&ocirc;metro na sa&iacute;da (km)') +
+    Campo('Retorno', 'Hora prevista de retorno')) +
+    '<h2>Ve&iacute;culo e execu&ccedil;&atilde;o</h2>' + Linha(
+    Campo('Veiculo', 'Ve&iacute;culo / placa') + Campo('Motorista', 'Motorista') +
+    Campo('Ocupantes', 'N&uacute;mero de ocupantes')) +
+    Linha(Campo('KmIni', 'Od&ocirc;metro na sa&iacute;da (km)') +
     Campo('KmFim', 'Od&ocirc;metro no retorno (km)') +
-    Campo('Curso', 'Curso / unidade atendida') + '</div>' +
-    '<h2>Autoriza&ccedil;&otilde;es</h2><div class="form-row">' +
+    Campo('Curso', 'Curso / unidade atendida')) +
+    '<h2>Autoriza&ccedil;&otilde;es</h2>' + Linha(
     Campo('AutDAP', 'DAP - autoriza&ccedil;&atilde;o') +
     Campo('AutSTO', 'Setor de Oficina - autoriza&ccedil;&atilde;o') +
-    Campo('Vigilante', 'Conferencia do vigilante') + '</div>' +
-    '<div class="signatures"><div class="signature">Assinatura do solicitante</div>' +
-    '<div class="signature">Autoriza&ccedil;&atilde;o DAP</div>' +
-    '<div class="signature">Autoriza&ccedil;&atilde;o do Setor de Oficina</div></div>' +
-    '<div class="signatures"><div class="signature">Motorista</div>' +
-    '<div class="signature">Vigilante / controle de sa&iacute;da</div></div>' +
+    Campo('Vigilante', 'Confer&ecirc;ncia do vigilante')) +
+    '<table class="signatures"><tr><td class="signature">Assinatura do solicitante</td>' +
+    '<td class="signature">Autoriza&ccedil;&atilde;o DAP</td>' +
+    '<td class="signature">Autoriza&ccedil;&atilde;o do Setor de Oficina</td></tr>' +
+    '<tr><td class="signature">Motorista</td>' +
+    '<td class="signature">Vigilante / controle de sa&iacute;da</td>' +
+    '<td class="signature">&nbsp;</td></tr></table>' +
     '<p class="small">Preencher os campos de execu&ccedil;&atilde;o e hod&ocirc;metro no retorno do ve&iacute;culo. ' +
-    'Este formulario deve acompanhar a autorizacao institucional vigente.</p>';
+    'Este formul&aacute;rio deve acompanhar a autoriza&ccedil;&atilde;o institucional vigente.</p>';
   Imprimir('autorizacao.html', H);
 end;
 

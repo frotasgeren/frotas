@@ -116,12 +116,20 @@ arbitrário como se fosse uma exportação desse sistema.
 ## Impressão
 
 Autorização de saída e relatórios são gerados como HTML para impressão, com
-cabeçalho textual do IF Baiano, campos do formulário e linhas de assinatura.
+o cabeçalho do relatório institucional de referência: Serviço Público Federal,
+Ministério da Educação, Secretaria de Educação Profissional e Tecnológica,
+Instituto Federal de Educação, Ciência e Tecnologia Baiano - Campus Santa Inês
+e Setor de Transportes. O brasão da República extraído do mesmo PDF acompanha
+o cabeçalho.
 O relatório permite selecionar período e apresenta resultados anuais e
 mensais, totais por veículo, receita, gastos, saldo, custo por km e barras
-comparativas. No navegador, escolha **Imprimir** e selecione uma impressora ou
-**Salvar como PDF**. O projeto não gera PDF diretamente e não contém imagem
-oficial do logotipo; não substitua o cabeçalho por uma marca não validada.
+monocromáticas de comparação. A autorização contém os campos e linhas de
+assinatura do sistema; o corpo do formulário ainda precisa ser conferido pelo
+setor responsável contra o modelo institucional aprovado. No navegador,
+escolha **Imprimir** e selecione uma impressora ou **Salvar como PDF**. O
+projeto não gera PDF diretamente.
+O cabeçalho não homologa o corpo do formulário: confirme a autorização com o
+setor responsável antes de usá-la como documento oficial.
 
 ## Backup
 

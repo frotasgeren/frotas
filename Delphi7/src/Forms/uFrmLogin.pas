@@ -2,7 +2,7 @@ unit uFrmLogin;
 interface
 function Entrar(var Login, Senha: string): Boolean;
 implementation
-uses Windows, SysUtils, Classes, Controls, Forms, StdCtrls, uUIUtils;
+uses Windows, SysUtils, Classes, Controls, Forms, Graphics, StdCtrls, uUIUtils;
 function Entrar(var Login, Senha: string): Boolean;
 var
   F: TForm;
@@ -17,6 +17,9 @@ begin
     F.BorderStyle := bsDialog;
     F.ClientWidth := 300;
     F.ClientHeight := 140;
+    F.Font.Name := 'Tahoma';
+    F.Font.Size := 9;
+    F.Color := clBtnFace;
     L := TLabel.Create(F);
     L.Parent := F;
     L.Caption := 'Usu' + #225 + 'rio:';
