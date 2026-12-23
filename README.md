@@ -17,10 +17,10 @@ Requer Delphi 7, ADO e o provedor Microsoft Jet OLEDB 4.0. Sem
 
 ## Documentação
 
-- [Guia do usuário](Delphi7/docs/GUIA_DO_USUARIO.md): operação, testes,
-  importações, consumo médio e impressão.
-- [Guia do desenvolvedor](Delphi7/docs/GUIA_DO_DESENVOLVEDOR.md): estrutura,
-  formulários, codificação e manutenção no Delphi 7.
+- [Documentação do usuário](Delphi7/docs/GUIA_DO_USUARIO.md): índice para
+  operação, importação/backup, relatórios e testes.
+- [Documentação do desenvolvedor](Delphi7/docs/GUIA_DO_DESENVOLVEDOR.md):
+  índice para ambiente, estrutura, dados, regras e empacotamento.
 - [Status dos requisitos](Delphi7/docs/STATUS_DOS_REQUISITOS.md): recursos
   concluídos, parciais e pendentes de dados/infraestrutura.
 
@@ -30,8 +30,8 @@ Cada tela de cadastro tem sua própria unit e classe de formulário em
 `Delphi7/src/Forms/`. Os cadastros compartilham regras e controles-base em
 `uFrmCadastroBase.pas`. O layout atual é criado por código: não existem
 arquivos `.dfm` e as telas não são editáveis visualmente pelo Form Designer.
-As units individuais podem ser editadas no Code Editor do Delphi 7; veja o
-[guia do desenvolvedor](Delphi7/docs/GUIA_DO_DESENVOLVEDOR.md).
+as units individuais podem ser editadas no Code Editor do Delphi 7; veja o
+[guia do desenvolvedor](Delphi7/docs/DESENVOLVIMENTO_DELPHI7.md).
 
 ## Empacotar
 
