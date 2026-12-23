@@ -11,11 +11,11 @@ infraestrutura ou informação ainda não fornecida.
 | RF05 | Pendente de amostra | Importação PRIME permanece desativada; falta arquivo real de exemplo |
 | RF06–RF14 | Implementado | Cadastros, viagens, consultas por curso e autorizações DAP/STO |
 | RF15 | Parcial | Painel atualiza localmente a cada 30 segundos, sem servidor central |
-| RF16–RF17 | Implementado | Autorização imprimível e despesas por veículo, com vínculo opcional à viagem |
+| RF16–RF17 | Parcial | Autorização com cabeçalho institucional e despesas por veículo; corpo da autorização aguarda homologação |
 | RF19–RF20 | Implementado | Manutenções preventivas/corretivas e alertas de óleo, pneus, freios e filtros |
 | RF21–RF26.1 | Implementado | Filtros por período, relatórios mensais/anuais, totais, barras e impressão |
 | RF27–RF27.1 | Parcial | O painel lista veículos e status; não há filtro exclusivo para ônibus |
-| RF28–RF29 | Implementado | Auditoria e formulários/relatórios imprimíveis |
+| RF28–RF29 | Parcial | Auditoria e impressos disponíveis; o modelo de autorização ainda precisa de aprovação institucional |
 
 ## Requisitos não funcionais
 

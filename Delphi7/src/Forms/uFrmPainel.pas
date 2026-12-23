@@ -49,7 +49,11 @@ begin
   Position := poScreenCenter;
   BorderStyle := bsSizeable;
   ClientWidth := 960;
+  if Screen.Width < 1000 then ClientWidth := Screen.Width - 40;
+  if ClientWidth < 760 then ClientWidth := 760;
   ClientHeight := 620;
+  if Screen.Height < 700 then ClientHeight := Screen.Height - 80;
+  if ClientHeight < 420 then ClientHeight := 420;
   Color := clBtnFace;
   Font.Name := 'Tahoma';
   Font.Size := 9;
@@ -92,8 +96,8 @@ begin
   Rodape.Color := clBtnFace;
   Atualizacao := TLabel.Create(Self);
   Atualizacao.Parent := Rodape;
-  Atualizacao.SetBounds(16, 15, 650, 18);
-  Botao(Self, Rodape, 'Atualizar agora', 760, 7, 150, 32, Atualizar);
+  Atualizacao.SetBounds(16, 15, ClientWidth - 190, 18);
+  Botao(Self, Rodape, 'Atualizar agora', ClientWidth - 166, 7, 150, 32, Atualizar);
 
   Lista := TListView.Create(Self);
   Lista.Parent := Self;

@@ -11,6 +11,8 @@ type
     Tab: Integer;
     Perm: string;
     SearchBox: TEdit;
+    PeriodFrom, PeriodTo: TDateTimePicker;
+    CourseFilter: TComboBox;
     RecordList: TListBox;
     FieldPanel: TScrollBox;
     PasswordEdit: TEdit;
@@ -20,6 +22,7 @@ type
     CurrentID: string;
     PreviousVehicle: string;
     BNew, BSave, BCancel, BDelete: TButton;
+    BApplyPeriod, BClearPeriod, BPrintTable: TButton;
     procedure Build; virtual;
   private
     procedure CreateEditors;
@@ -40,6 +43,7 @@ type
     function InPeriod(D: TDataSet): Boolean;
     function RecordTitle(D: TDataSet): string;
     procedure Filtrar(Sender: TObject);
+    procedure LimparPeriodo(Sender: TObject);
     procedure PorCurso(Sender: TObject);
     procedure Autorizacao(Sender: TObject);
     procedure Validar(D: TDataSet);
@@ -255,7 +259,7 @@ end;
 
 procedure TFrmCadastroBase.CreateEditors;
 var
-  I, Y, H: Integer;
+  I, Y, H, EditorWidth, ControlWidth: Integer;
   F: TField;
   L: TLabel;
   C: TWinControl;
@@ -264,6 +268,10 @@ var
   Memo: TMemo;
   Edit: TEdit;
 begin
+  EditorWidth := ClientWidth - RecordList.Parent.Width - 205;
+  if EditorWidth < 220 then EditorWidth := 220;
+  ControlWidth := EditorWidth;
+  if ControlWidth > 330 then ControlWidth := 330;
   SetLength(Editors, T[Tab].FieldCount);
   Y := 8;
   for I := 0 to T[Tab].FieldCount-1 do
@@ -301,7 +309,7 @@ begin
     begin
       Combo := TComboBox.Create(Self);
       Combo.Parent := FieldPanel;
-      Combo.SetBounds(190, Y, 330, 24);
+      Combo.SetBounds(190, Y, ControlWidth, 24);
       AddOptions(Combo, F.FieldName);
       C := Combo;
       H := 36;
@@ -311,7 +319,7 @@ begin
       Memo := TMemo.Create(Self);
       Memo.Parent := FieldPanel;
       Memo.ScrollBars := ssVertical;
-      Memo.SetBounds(190, Y, 600, 58);
+      Memo.SetBounds(190, Y, EditorWidth, 58);
       C := Memo;
       H := 68;
     end
@@ -319,7 +327,7 @@ begin
     begin
       Edit := TEdit.Create(Self);
       Edit.Parent := FieldPanel;
-      Edit.SetBounds(190, Y, 330, 24);
+      Edit.SetBounds(190, Y, ControlWidth, 24);
       if F is TStringField then Edit.MaxLength := TStringField(F).Size;
       C := Edit;
       H := 36;
@@ -332,13 +340,20 @@ end;
 procedure TFrmCadastroBase.Build;
 var
   HeaderPanel, TopPanel, LeftPanel, BottomPanel: TPanel;
-  L, SubTitle: TLabel;
+  L, SubTitle, SearchLabel: TLabel;
+  CompactLayout: Boolean;
 begin
+  PeriodoAtivo := False;
+  Curso := '';
   Caption := Nomes[Tab];
   Position := poScreenCenter;
   BorderStyle := bsSizeable;
   ClientWidth := 1050;
+  if Screen.Width < 1090 then ClientWidth := Screen.Width - 40;
+  if ClientWidth < 760 then ClientWidth := 760;
   ClientHeight := 680;
+  if Screen.Height < 760 then ClientHeight := Screen.Height - 80;
+  if ClientHeight < 400 then ClientHeight := 400;
   Color := clBtnFace;
   Font.Name := 'Tahoma';
   Font.Size := 9;
@@ -369,28 +384,83 @@ begin
   TopPanel := TPanel.Create(Self);
   TopPanel.Parent := Self;
   TopPanel.Align := alTop;
-  TopPanel.Height := 48;
+  TopPanel.Height := 50;
   TopPanel.BevelOuter := bvNone;
   TopPanel.Color := clBtnFace;
-  L := TLabel.Create(Self);
-  L.Parent := TopPanel;
-  L.Caption := 'Buscar registros';
-  L.Font.Style := [fsBold];
-  L.SetBounds(12, 15, 105, 18);
+  CompactLayout := ClientWidth < 950;
+  SearchLabel := TLabel.Create(Self);
+  SearchLabel.Parent := TopPanel;
+  SearchLabel.Caption := 'Buscar:';
+  SearchLabel.Font.Style := [fsBold];
+  SearchLabel.SetBounds(12, 15, 45, 18);
   SearchBox := TEdit.Create(Self);
   SearchBox.Parent := TopPanel;
-  SearchBox.SetBounds(120, 10, 290, 26);
+  SearchBox.SetBounds(60, 10, 210, 26);
   SearchBox.OnChange := SearchChanged;
   if Tab in [6, 7, 8] then
   begin
-    Botao(Self, TopPanel, 'Filtrar per' + #237 + 'odo', 420, 8, 125, 32, Filtrar);
-    if Tab = 6 then Botao(Self, TopPanel, 'Filtrar por curso', 552, 8, 130, 32, PorCurso);
+    if CompactLayout then TopPanel.Height := 82;
+    L := TLabel.Create(Self);
+    L.Parent := TopPanel;
+    L.Caption := 'Per' + #237 + 'odo:';
+    L.Font.Style := [fsBold];
+    if CompactLayout then L.SetBounds(12, 15, 35, 18)
+    else L.SetBounds(282, 15, 50, 18);
+    PeriodFrom := TDateTimePicker.Create(Self);
+    PeriodFrom.Parent := TopPanel;
+    PeriodFrom.Date := EncodeDate(YearOf(Date), 1, 1);
+    if CompactLayout then PeriodFrom.SetBounds(48, 10, 108, 26)
+    else PeriodFrom.SetBounds(335, 10, 95, 26);
+    L := TLabel.Create(Self);
+    L.Parent := TopPanel;
+    L.Caption := 'at' + #233;
+    if CompactLayout then L.SetBounds(160, 15, 32, 18)
+    else L.SetBounds(434, 15, 25, 18);
+    PeriodTo := TDateTimePicker.Create(Self);
+    PeriodTo.Parent := TopPanel;
+    PeriodTo.Date := Date;
+    if CompactLayout then PeriodTo.SetBounds(193, 10, 108, 26)
+    else PeriodTo.SetBounds(460, 10, 95, 26);
+    if CompactLayout then
+    begin
+      BApplyPeriod := Botao(Self, TopPanel, 'Aplicar', 310, 8, 70, 32, Filtrar);
+      BClearPeriod := Botao(Self, TopPanel, 'Limpar', 386, 8, 70, 32, LimparPeriodo);
+      SearchLabel.SetBounds(12, 55, 45, 18);
+      SearchBox.SetBounds(60, 49, 210, 26);
+    end
+    else
+    begin
+      BApplyPeriod := Botao(Self, TopPanel, 'Aplicar', 565, 8, 68, 32, Filtrar);
+      BClearPeriod := Botao(Self, TopPanel, 'Limpar', 638, 8, 65, 32, LimparPeriodo);
+    end;
+    if Tab = 6 then
+    begin
+      L := TLabel.Create(Self);
+      L.Parent := TopPanel;
+      L.Caption := 'Curso:';
+      L.Font.Style := [fsBold];
+      if CompactLayout then L.SetBounds(280, 55, 50, 18)
+      else L.SetBounds(711, 15, 45, 18);
+      CourseFilter := TComboBox.Create(Self);
+      CourseFilter.Parent := TopPanel;
+      CourseFilter.Style := csDropDownList;
+      CourseFilter.Items.Add('Todos os cursos');
+      CourseFilter.Items.Add('Inform' + #225 + 'tica');
+      CourseFilter.Items.Add('Alimentos');
+      CourseFilter.Items.Add('Zootecnia');
+      CourseFilter.Items.Add('Agro');
+      CourseFilter.ItemIndex := 0;
+      if CompactLayout then CourseFilter.SetBounds(332, 49, 180, 26)
+      else CourseFilter.SetBounds(758, 10, 175, 26);
+      CourseFilter.OnChange := PorCurso;
+    end;
   end;
 
   LeftPanel := TPanel.Create(Self);
   LeftPanel.Parent := Self;
   LeftPanel.Align := alLeft;
   LeftPanel.Width := 305;
+  if ClientWidth < 870 then LeftPanel.Width := 245;
   LeftPanel.BevelOuter := bvNone;
   LeftPanel.Color := clWhite;
   L := TLabel.Create(Self);
@@ -424,23 +494,47 @@ begin
   BCancel := Botao(Self, BottomPanel, 'Cancelar', 172, 9, 82, 30, CancelRecord);
   BDelete := Botao(Self, BottomPanel, 'Excluir', 258, 9, 78, 30, DeleteRecord);
   if Tab in [6, 7, 8] then
-    Botao(Self, BottomPanel, 'Imprimir tabela', 340, 9, 112, 30, PrintTable);
+  begin
+    if (Tab = 6) and (ClientWidth < 780) then
+      BPrintTable := Botao(Self, BottomPanel, 'Tabela', 340, 9, 86, 30, PrintTable)
+    else
+      BPrintTable := Botao(Self, BottomPanel, 'Imprimir tabela', 340, 9, 112, 30, PrintTable);
+  end;
   if Tab = 6 then
   begin
-    Botao(Self, BottomPanel, 'Imprimir autoriza' + #231 + #227 + 'o', 456, 9, 142, 30, Autorizacao);
-    with Botao(Self, BottomPanel, 'Formul' + #225 + 'rio em branco',
-      604, 9, 150, 30, Autorizacao) do Tag := 1;
+    if ClientWidth < 780 then
+    begin
+      Botao(Self, BottomPanel, 'Autoriza' + #231 + #227 + 'o', 430, 9, 128, 30, Autorizacao);
+      with Botao(Self, BottomPanel, 'Formul' + #225 + 'rio em branco',
+        564, 9, 130, 30, Autorizacao) do Tag := 1;
+    end
+    else
+    begin
+      Botao(Self, BottomPanel, 'Imprimir autoriza' + #231 + #227 + 'o',
+        456, 9, 142, 30, Autorizacao);
+      with Botao(Self, BottomPanel, 'Formul' + #225 + 'rio em branco',
+        604, 9, 150, 30, Autorizacao) do Tag := 1;
+    end;
   end;
   if Tab = 9 then
   begin
     L := TLabel.Create(Self);
     L.Parent := BottomPanel;
     L.Caption := 'Nova senha:';
-    L.SetBounds(710, 16, 75, 18);
     PasswordEdit := TEdit.Create(Self);
     PasswordEdit.Parent := BottomPanel;
     PasswordEdit.PasswordChar := '*';
-    PasswordEdit.SetBounds(785, 12, 150, 24);
+    if ClientWidth < 940 then
+    begin
+      L.SetBounds(370, 16, 75, 18);
+      PasswordEdit.SetBounds(450, 12, ClientWidth - 470, 24);
+      if PasswordEdit.Width > 220 then PasswordEdit.Width := 220;
+    end
+    else
+    begin
+      L.SetBounds(710, 16, 75, 18);
+      PasswordEdit.SetBounds(785, 12, 150, 24);
+    end;
   end;
 
   T[Tab].BeforePost := Validar;
@@ -640,6 +734,12 @@ begin
   end;
   SearchBox.Enabled := not Value;
   RecordList.Enabled := not Value;
+  if PeriodFrom <> nil then PeriodFrom.Enabled := not Value;
+  if PeriodTo <> nil then PeriodTo.Enabled := not Value;
+  if CourseFilter <> nil then CourseFilter.Enabled := not Value;
+  if BApplyPeriod <> nil then BApplyPeriod.Enabled := not Value;
+  if BClearPeriod <> nil then BClearPeriod.Enabled := not Value;
+  if BPrintTable <> nil then BPrintTable.Enabled := not Value;
 end;
 
 procedure TFrmCadastroBase.NewRecord(Sender: TObject);
@@ -800,18 +900,10 @@ end;
 
 procedure TFrmCadastroBase.Filtrar(Sender: TObject);
 var
-  A, B: string;
   Ini, Fim: TDateTime;
 begin
-  A := '01/01/' + FormatDateTime('yyyy', Date);
-  B := DateToStr(Date);
-  if not (InputQuery('Filtrar per' + #237 + 'odo', 'De (dd/mm/aaaa):', A) and
-    InputQuery('Filtrar per' + #237 + 'odo', 'At' + #233 + ' (dd/mm/aaaa):', B)) then Exit;
-  if not TryStrToDate(A, Ini) or not TryStrToDate(B, Fim) then
-  begin
-    ShowMessage('Informe datas v' + #225 + 'lidas no formato dd/mm/aaaa.');
-    Exit;
-  end;
+  Ini := PeriodFrom.Date;
+  Fim := PeriodTo.Date;
   if Ini > Fim then
   begin
     ShowMessage('A data inicial deve ser anterior ' + #224 + ' data final.');
@@ -823,13 +915,19 @@ begin
   RefreshList;
 end;
 
+procedure TFrmCadastroBase.LimparPeriodo(Sender: TObject);
+begin
+  PeriodoAtivo := False;
+  PeriodFrom.Date := EncodeDate(YearOf(Date), 1, 1);
+  PeriodTo.Date := Date;
+  RefreshList;
+end;
+
 procedure TFrmCadastroBase.PorCurso(Sender: TObject);
 begin
-  if InputQuery('Consulta por curso',
-    'Inform' + #225 + 'tica, Alimentos, Zootecnia ou Agro (vazio = todos):', Curso) then
-  begin
-    RefreshList;
-  end;
+  if (CourseFilter = nil) or (CourseFilter.ItemIndex <= 0) then Curso := ''
+  else Curso := CourseFilter.Text;
+  RefreshList;
 end;
 
 procedure TFrmCadastroBase.Validar(D: TDataSet);
@@ -1147,33 +1245,84 @@ end;
 procedure TFrmCadastroBase.PrintTable(Sender: TObject);
 var
   H: string;
-  I: Integer;
+  I, Quantidade: Integer;
   SavedID: string;
+  CurrentSearch, S: string;
+  function Numerico(F: TField): Boolean;
+  begin
+    Result := F.DataType in [ftSmallint, ftInteger, ftWord, ftFloat,
+      ftCurrency, ftBCD, ftAutoInc];
+  end;
+  function RegistroVisivel(D: TDataSet): Boolean;
+  var
+    K: Integer;
+    Texto: string;
+  begin
+    Result := False;
+    if not InPeriod(D) then Exit;
+    if CurrentSearch = '' then
+    begin
+      Result := True;
+      Exit;
+    end;
+    Texto := '';
+    for K := 0 to D.FieldCount-1 do
+      if D.Fields[K].FieldName <> 'Hash' then
+        Texto := Texto + ' ' + D.Fields[K].AsString;
+    Result := Pos(CurrentSearch, UpperCase(Texto)) > 0;
+  end;
 begin
-  H := '<h3>' + Html(Nomes[Tab]) + '</h3><table border=1 cellspacing=0><tr>';
+  CurrentSearch := UpperCase(Trim(SearchBox.Text));
+  H := '<h1>' + Html(Nomes[Tab]) + '</h1>' +
+    '<p class="small">Emitido em: ' + Html(DateTimeToStr(Now)) + '</p>';
+  if PeriodoAtivo then
+    H := H + '<p class="small">Per&iacute;odo: ' +
+      FormatDateTime('dd/mm/yyyy', DIni) + ' a ' +
+      FormatDateTime('dd/mm/yyyy', DFim) + '</p>';
+  if (Tab = 6) and (Curso <> '') then
+    H := H + '<p class="small">Curso: ' + Html(Curso) + '</p>';
+  H := H + '<table class="finance"><thead><tr>';
   for I := 1 to T[Tab].FieldCount-1 do
     if (T[Tab].Fields[I].FieldName <> 'Hash') and
       (T[Tab].Fields[I].FieldName <> 'ID') then
-      H := H + '<th>' + Html(T[Tab].Fields[I].FieldName);
-  H := H + '</tr>';
+    begin
+      if Numerico(T[Tab].Fields[I]) then
+        H := H + '<th class="num">' + Html(RotuloCampo(Tab,
+          T[Tab].Fields[I].FieldName)) + '</th>'
+      else
+        H := H + '<th>' + Html(RotuloCampo(Tab,
+          T[Tab].Fields[I].FieldName)) + '</th>';
+    end;
+  H := H + '</tr></thead><tbody>';
   SavedID := T[Tab].FieldByName('ID').AsString;
+  Quantidade := 0;
   T[Tab].DisableControls;
   try
     T[Tab].First;
     while not T[Tab].Eof do
     begin
-      H := H + '<tr>';
-      for I := 1 to T[Tab].FieldCount-1 do
-        if (T[Tab].Fields[I].FieldName <> 'Hash') and
-          (T[Tab].Fields[I].FieldName <> 'ID') then
-          H := H + '<td>' + Html(T[Tab].Fields[I].AsString);
+      if RegistroVisivel(T[Tab]) then
+      begin
+        Inc(Quantidade);
+        H := H + '<tr>';
+        for I := 1 to T[Tab].FieldCount-1 do
+          if (T[Tab].Fields[I].FieldName <> 'Hash') and
+            (T[Tab].Fields[I].FieldName <> 'ID') then
+            if Numerico(T[Tab].Fields[I]) then
+              H := H + '<td class="num">' +
+                Html(T[Tab].Fields[I].AsString) + '</td>'
+            else
+              H := H + '<td>' + Html(T[Tab].Fields[I].AsString) + '</td>';
+        H := H + '</tr>';
+      end;
       T[Tab].Next;
     end;
   finally
     T[Tab].EnableControls;
     if SavedID <> '' then T[Tab].Locate('ID', StrToInt(SavedID), []);
   end;
-  Imprimir('tabela.html', H + '</table>');
+  S := Format('<p class="small">%d registro(s) exibido(s).</p>', [Quantidade]);
+  Imprimir('tabela.html', H + '</tbody></table>' + S);
 end;
 
 destructor TFrmCadastroBase.Destroy;

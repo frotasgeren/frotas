@@ -21,6 +21,7 @@ ser confirmada no Windows.
 | `src/uDados.pas` | Banco Access, tabelas, importações e regras de persistência |
 | `src/uFleetMetrics.pas` | Cálculo do consumo médio dos veículos |
 | `src/uUIUtils.pas` | Controles e utilitários de interface/impressão |
+| `imagens/` | Brasão, marcas em PNG dos impressos e bitmaps usados pelo menu |
 | `src/Forms/uFrmMenu.pas` | Login após autenticação, navegação e despacho das telas |
 | `src/Forms/uFrmCadastroBase.pas` | Comportamento comum dos cadastros e criação dos controles |
 | `src/Forms/uFrmPainel.pas` | Disponibilidade da frota e painel de manutenção |
@@ -136,9 +137,11 @@ Autorização de saída, relatórios e tabelas são produzidos em HTML e depende
 navegador para imprimir ou salvar como PDF. O cabeçalho reproduz a identificação
 institucional do PDF de referência e usa o brasão nele fornecido em
 `imagens/brasao-republica.jpg`; mantenha esse caminho relativo ao diretório
-`dados`, onde os HTMLs são gerados. O corpo da autorização é um modelo do
-sistema e deve ser conferido pelo setor contra o formulário institucional
-aprovado antes de uso oficial.
+`dados`, onde os HTMLs são gerados. As marcas de rodapé são `logo-ifbaiano.png`
+(portal oficial do IF Baiano) e o ícone de veículo da planilha, identificado
+como Setor de Transportes. O corpo da autorização é um modelo do sistema e
+deve ser conferido pelo setor contra o formulário institucional aprovado antes
+de uso oficial.
 
 ## Empacotamento
 

@@ -48,6 +48,15 @@ veículo. A disponibilidade é atualizada ao abrir a tela e a cada 30 segundos;
 como o sistema usa Access sem servidor, isso não equivale a uma atualização
 central instantânea entre várias estações.
 
+## Filtros por período
+
+Nas telas de viagens, despesas e manutenções, informe as datas inicial e final
+na faixa **Período** e selecione **Aplicar**. **Limpar** remove o filtro de
+datas. Em viagens, o campo **Curso** permite restringir a consulta; ele pode ser
+usado junto com o período. No relatório, escolha as datas inicial e final na
+janela **Período do relatório**; os totais anuais e mensais respeitam esse
+intervalo.
+
 ## Dados dos cadastros e viagens
 
 O cadastro de veículos inclui tipo, marca, placa, modelo, combustível,
@@ -120,7 +129,8 @@ o cabeçalho do relatório institucional de referência: Serviço Público Feder
 Ministério da Educação, Secretaria de Educação Profissional e Tecnológica,
 Instituto Federal de Educação, Ciência e Tecnologia Baiano - Campus Santa Inês
 e Setor de Transportes. O brasão da República extraído do mesmo PDF acompanha
-o cabeçalho.
+o cabeçalho. As marcas do IF Baiano e do Setor de Transportes aparecem no
+canto inferior direito.
 O relatório permite selecionar período e apresenta resultados anuais e
 mensais, totais por veículo, receita, gastos, saldo, custo por km e barras
 monocromáticas de comparação. A autorização contém os campos e linhas de

@@ -48,14 +48,21 @@ begin
       'border-bottom:1px solid #333}' +
       '.instituto td{border:0;padding:3px 6px;vertical-align:middle}' +
       '.instituto .brasao{width:60px;text-align:center}' +
-      '.instituto .brasao img{width:52px;height:40px}' +
+      '.instituto .brasao img{width:48px;height:auto;max-height:48px;' +
+      'display:block;margin:0 auto}' +
       '.instituto .texto{text-align:center;font-size:8pt;line-height:1.25}' +
       '.instituto strong{display:block;font-size:10pt;font-weight:bold}' +
       'h1,h2,h3{color:#111}h1{font-size:15pt}h2{font-size:11pt}' +
       'table{border-collapse:collapse;width:100%;margin:10px 0 16px}' +
       'th,td{border:1px solid #777;padding:5px 6px;text-align:left}' +
       'th{background:#e8e8e8;color:#111}' +
-      '.summary{margin:8px 0 14px}' +
+      '.finance th{background:#315c46;color:#fff;font-weight:bold}' +
+      '.finance tbody tr:nth-child(even){background:#f2f5f2}' +
+      '.finance .num{text-align:right;white-space:nowrap}' +
+      '.finance tfoot th,.finance tfoot td{background:#e5ebe6;' +
+      'font-weight:bold;border-top:2px solid #315c46}' +
+      '.summary{margin:8px 0 14px}.summary th{background:#244834}' +
+      '.summary td{text-align:right;font-size:11pt;font-weight:bold}' +
       '.form-row{table-layout:fixed;margin:8px 0 12px}' +
       '.field{height:42px;vertical-align:bottom}' +
       '.field label{display:block;text-transform:uppercase;font-size:8pt;color:#333}' +
@@ -65,11 +72,20 @@ begin
       '.signatures{margin-top:18px;border:0}' +
       '.document-title{text-align:center;border-bottom:1px solid #777;' +
       'padding-bottom:8px;margin:12px 0 16px}' +
-      '.small{font-size:9pt;color:#333}.bar{height:6px;background:#777}' +
+      '.small{font-size:9pt;color:#333}.bar{height:7px;background:#748779;' +
+      'border:1px solid #5b6d60}' +
+      '.brand-footer{text-align:right;margin:20px 0 0}' +
+      '.brand-footer table{width:auto;margin:0 0 0 auto;border:0}' +
+      '.brand-footer td{border:0;padding:0 0 0 10px;vertical-align:middle}' +
+      '.brand-footer .transport{width:50px;height:auto}' +
+      '.brand-footer .transport-label{display:block;font-size:8pt;' +
+      'text-align:center;color:#444}' +
+      '.brand-footer .ifbaiano{height:48px;width:auto}' +
       '.report-wide{page:wide}' +
       '@media print{@page{size:A4 portrait;margin:14mm}' +
       '@page wide{size:A4 landscape;margin:12mm}' +
       'body{max-width:none;margin:0;padding:0}' +
+      '.finance th,.summary th{background:#e8e8e8;color:#111}' +
       'a{color:inherit;text-decoration:none}.no-print{display:none!important}' +
       'thead{display:table-header-group}tr{page-break-inside:avoid}' +
       'h1,h2,h3{page-break-after:avoid}}' +
@@ -83,7 +99,13 @@ begin
       'TECNOLOGIA BAIANO - CAMPUS SANTA IN&Ecirc;S</strong>' +
       '<br>SETOR DE TRANSPORTES</td>' +
       '</tr></table>' +
-      Conteudo + '</body></html>';
+      Conteudo +
+      '<div class="brand-footer"><table><tr>' +
+      '<td><img class="transport" src="../imagens/logo-setor-transportes.png" ' +
+      'alt="Setor de Transportes"><span class="transport-label">' +
+      'Setor de Transportes</span></td>' +
+      '<td><img class="ifbaiano" src="../imagens/logo-ifbaiano.png" ' +
+      'alt="IF Baiano"></td></tr></table></div></body></html>';
     Caminho := Pasta + Nome;
     L.SaveToFile(Caminho);
   finally

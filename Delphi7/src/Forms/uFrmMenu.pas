@@ -79,11 +79,13 @@ procedure Iniciar;
 var
   Login, Senha, Destino: string;
   F: TFrmMenu;
-  Header: TPanel;
+  Header, Rodape: TPanel;
   Pages: TPageControl;
   Pagina: array[0..2] of TTabSheet;
   Conteudo: array[0..2] of TPanel;
   Titulo, Subtitulo: TLabel;
+  TextoRodape: TLabel;
+  LogoInstituto, LogoTransportes: TImage;
   B: TButton;
   I: Integer;
   procedure CriarBotao(P: TWinControl; const Texto: string; Tag, X, Y,
@@ -138,8 +140,12 @@ begin
   try
     F.Caption := 'Controle de Frotas - ' + Usuario;
     F.Position := poScreenCenter;
-    F.ClientWidth := 900;
-    F.ClientHeight := 620;
+    F.ClientWidth := 860;
+    if Screen.Width < 900 then F.ClientWidth := Screen.Width - 40;
+    if F.ClientWidth < 600 then F.ClientWidth := 600;
+    F.ClientHeight := 450;
+    if Screen.Height < 500 then F.ClientHeight := Screen.Height - 30;
+    if F.ClientHeight < 420 then F.ClientHeight := 420;
     F.Font.Name := 'Tahoma';
     F.Font.Size := 9;
     F.Color := clBtnFace;
@@ -167,6 +173,39 @@ begin
     Subtitulo.Font.Color := clGray;
     Subtitulo.SetBounds(20, 33, 700, 16);
 
+    Rodape := TPanel.Create(F);
+    Rodape.Parent := F;
+    Rodape.Align := alBottom;
+    Rodape.Height := 70;
+    Rodape.BevelOuter := bvNone;
+    Rodape.Color := clBtnFace;
+    TextoRodape := TLabel.Create(F);
+    TextoRodape.Parent := Rodape;
+    TextoRodape.Caption := 'Setor de Transportes';
+    TextoRodape.Font.Size := 8;
+    TextoRodape.Font.Color := clGray;
+    TextoRodape.Alignment := taRightJustify;
+    TextoRodape.SetBounds(F.ClientWidth - 256, 27, 120, 18);
+    TextoRodape.Anchors := [akTop, akRight];
+    LogoTransportes := TImage.Create(F);
+    LogoTransportes.Parent := Rodape;
+    LogoTransportes.SetBounds(F.ClientWidth - 130, 13, 44, 44);
+    LogoTransportes.Anchors := [akTop, akRight];
+    LogoTransportes.Proportional := True;
+    LogoTransportes.Stretch := True;
+    LogoTransportes.Center := True;
+    LogoTransportes.Picture.LoadFromFile(
+      ExtractFilePath(ParamStr(0)) + 'imagens\logo-setor-transportes-menu.bmp');
+    LogoInstituto := TImage.Create(F);
+    LogoInstituto.Parent := Rodape;
+    LogoInstituto.SetBounds(F.ClientWidth - 68, 4, 48, 58);
+    LogoInstituto.Anchors := [akTop, akRight];
+    LogoInstituto.Proportional := True;
+    LogoInstituto.Stretch := True;
+    LogoInstituto.Center := True;
+    LogoInstituto.Picture.LoadFromFile(
+      ExtractFilePath(ParamStr(0)) + 'imagens\logo-ifbaiano-menu.bmp');
+
     Pages := TPageControl.Create(F);
     Pages.Parent := F;
     Pages.Align := alClient;
@@ -184,47 +223,47 @@ begin
 
     Pagina[0].Caption := 'Cadastros';
     CriarSecao(Conteudo[0], 'Frota e pessoas', 16);
-    CriarBotao(Conteudo[0], 'Ve' + #237 + 'culos', 0, 24, 44, 205, 32, F.AbrirCadastro);
-    CriarBotao(Conteudo[0], 'Motoristas', 1, 245, 44, 205, 32, F.AbrirCadastro);
-    CriarBotao(Conteudo[0], 'Oficinas', 2, 466, 44, 205, 32, F.AbrirCadastro);
+    CriarBotao(Conteudo[0], 'Ve' + #237 + 'culos', 0, 20, 44, 176, 32, F.AbrirCadastro);
+    CriarBotao(Conteudo[0], 'Motoristas', 1, 208, 44, 176, 32, F.AbrirCadastro);
+    CriarBotao(Conteudo[0], 'Oficinas', 2, 396, 44, 176, 32, F.AbrirCadastro);
     CriarSecao(Conteudo[0], 'Apoio operacional', 94);
-    CriarBotao(Conteudo[0], 'Postos de abastecimento', 3, 24, 122, 205, 32, F.AbrirCadastro);
+    CriarBotao(Conteudo[0], 'Postos de abastecimento', 3, 20, 122, 176, 32, F.AbrirCadastro);
     CriarBotao(Conteudo[0], 'Servi' + #231 + 'os de manuten' + #231 + #227 + 'o',
-      4, 245, 122, 205, 32, F.AbrirCadastro);
-    CriarBotao(Conteudo[0], 'Causas de defeito', 5, 466, 122, 205, 32, F.AbrirCadastro);
+      4, 208, 122, 176, 32, F.AbrirCadastro);
+    CriarBotao(Conteudo[0], 'Causas de defeito', 5, 396, 122, 176, 32, F.AbrirCadastro);
     if Nivel = 'Administrador' then
     begin
       CriarSecao(Conteudo[0], 'Administra' + #231 + #227 + 'o', 172);
-      CriarBotao(Conteudo[0], 'Usu' + #225 + 'rios', 9, 24, 200, 205, 32, F.AbrirCadastro);
-      CriarBotao(Conteudo[0], 'Permiss' + #245 + 'es de acesso', 10, 245, 200, 205, 32, F.AbrirCadastro);
+      CriarBotao(Conteudo[0], 'Usu' + #225 + 'rios', 9, 20, 200, 176, 32, F.AbrirCadastro);
+      CriarBotao(Conteudo[0], 'Permiss' + #245 + 'es de acesso', 10, 208, 200, 176, 32, F.AbrirCadastro);
     end;
 
     Pagina[1].Caption := 'Consultas';
     CriarSecao(Conteudo[1], 'Consultar registros', 16);
-    CriarBotao(Conteudo[1], 'Viagens', 6, 24, 44, 205, 32, F.AbrirCadastro);
-    CriarBotao(Conteudo[1], 'Despesas', 7, 245, 44, 205, 32, F.AbrirCadastro);
-    CriarBotao(Conteudo[1], 'Manuten' + #231 + #245 + 'es', 8, 466, 44, 205, 32, F.AbrirCadastro);
+    CriarBotao(Conteudo[1], 'Viagens', 6, 20, 44, 176, 32, F.AbrirCadastro);
+    CriarBotao(Conteudo[1], 'Despesas', 7, 208, 44, 176, 32, F.AbrirCadastro);
+    CriarBotao(Conteudo[1], 'Manuten' + #231 + #245 + 'es', 8, 396, 44, 176, 32, F.AbrirCadastro);
     if Nivel = 'Administrador' then
-      CriarBotao(Conteudo[1], 'Auditoria', 11, 24, 84, 205, 32, F.AbrirCadastro);
+      CriarBotao(Conteudo[1], 'Auditoria', 11, 20, 84, 176, 32, F.AbrirCadastro);
 
     Pagina[2].Caption := 'Visualiza' + #231 + #227 + 'o';
     CriarSecao(Conteudo[2], 'Acompanhar a opera' + #231 + #227 + 'o', 16);
-    CriarBotao(Conteudo[2], 'Disponibilidade da frota', -1, 24, 44, 250, 32, F.Painel);
+    CriarBotao(Conteudo[2], 'Disponibilidade da frota', -1, 20, 44, 220, 32, F.Painel);
     if Nivel <> 'Vigilante' then
     begin
       CriarBotao(Conteudo[2], 'Painel de manuten' + #231 + #227 + 'o', -1,
-        292, 44, 250, 32, F.PainelManutencao);
+        260, 44, 220, 32, F.PainelManutencao);
       CriarSecao(Conteudo[2], 'Relat' + #243 + 'rios', 98);
       CriarBotao(Conteudo[2], 'Despesas, viagens e gr' + #225 + 'ficos', -1,
-        24, 126, 250, 32, F.Relatorio);
+        20, 126, 220, 32, F.Relatorio);
     end;
     if Nivel = 'Administrador' then
     begin
       CriarSecao(Conteudo[2], 'Ferramentas administrativas', 184);
-      CriarBotao(Conteudo[2], 'Backup', -1, 24, 212, 205, 32, F.Copiar);
+      CriarBotao(Conteudo[2], 'Backup', -1, 20, 212, 176, 32, F.Copiar);
       CriarBotao(Conteudo[2], 'Importar manuten' + #231 + #245 + 'es', -1,
-        245, 212, 205, 32, F.Historico);
-      CriarBotao(Conteudo[2], 'Importar PRIME', -1, 466, 212, 205, 32, F.Prime);
+        208, 212, 176, 32, F.Historico);
+      CriarBotao(Conteudo[2], 'Importar PRIME', -1, 396, 212, 176, 32, F.Prime);
     end;
     F.ShowModal;
   finally
