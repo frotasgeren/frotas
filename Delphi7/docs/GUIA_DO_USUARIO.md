@@ -43,9 +43,31 @@ telas no Delphi.
 
 O painel exibe a situação atual da frota e as viagens em andamento. O painel de
 manutenção mostra ordens em aberto, histórico recente e informações de troca de
-peças conforme os registros existentes. A disponibilidade é recalculada ao
-abrir/atualizar a tela; não há servidor central nem atualização remota em tempo
-real.
+óleo, pneus, freios e filtros conforme os intervalos cadastrados para cada
+veículo. A disponibilidade é atualizada ao abrir a tela e a cada 30 segundos;
+como o sistema usa Access sem servidor, isso não equivale a uma atualização
+central instantânea entre várias estações.
+
+## Dados dos cadastros e viagens
+
+O cadastro de veículos inclui tipo, marca, placa, modelo, combustível,
+odômetro, cor, ano, situação de IPVA/seguro/kit gás e intervalos de troca de
+óleo, pneus, freios e filtros. Motoristas incluem identidade e categorias de
+habilitação; oficinas podem ter dois telefones.
+
+Viagens registram carga, realização no prazo, receita e observações, além dos
+dados de autorização e execução. Despesas podem ser associadas opcionalmente
+ao número da viagem e guardar o número interno do PRIME para conferência. A
+importação automática do PRIME continua aguardando um arquivo de exemplo.
+Receita e custo por quilômetro são usados nos relatórios; o custo por
+quilômetro é calculado como despesas e manutenção divididas pela quilometragem
+válida no período. Ao salvar a execução com odômetros válidos, o odômetro atual
+do veículo avança para o maior km final registrado.
+
+Uma manutenção só atualiza o último km de troca quando possui data de
+liberação. Serviços identificados como troca de pneus, óleo do motor, freios
+ou filtros atualizam o intervalo correspondente; trocas de óleo de câmbio ou
+diferencial não são confundidas com o óleo do motor.
 
 ## Consumo médio (km/l)
 
@@ -95,9 +117,11 @@ arbitrário como se fosse uma exportação desse sistema.
 
 Autorização de saída e relatórios são gerados como HTML para impressão, com
 cabeçalho textual do IF Baiano, campos do formulário e linhas de assinatura.
-No navegador, escolha **Imprimir** e selecione uma impressora ou **Salvar como
-PDF**. O projeto não gera PDF diretamente e não contém imagem oficial do
-logotipo; não substitua o cabeçalho por uma marca não validada.
+O relatório permite selecionar período e apresenta resultados anuais e
+mensais, totais por veículo, receita, gastos, saldo, custo por km e barras
+comparativas. No navegador, escolha **Imprimir** e selecione uma impressora ou
+**Salvar como PDF**. O projeto não gera PDF diretamente e não contém imagem
+oficial do logotipo; não substitua o cabeçalho por uma marca não validada.
 
 ## Backup
 

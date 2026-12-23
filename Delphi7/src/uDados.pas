@@ -6,14 +6,14 @@ const
   NT = 12;
   Nomes: array[0..NT-1] of string = ('Veiculos','Motoristas','Oficinas','Postos','Servicos',
     'Causas','Viagens','Despesas','Manutencoes','Usuarios','Permissoes','Log');
-  // Campo:Tipo  (N inteiro, F decimal, D data, numero = texto)
+  // Campo:Tipo (N inteiro, F decimal, D data, M texto longo, outro = texto)
   Specs: array[0..NT-1] of string = (
-   'Placa:10,Modelo:30,Combustivel:15,KmL:F,KmAtual:F,TrocaOleoKm:F,UltOleoKm:F,TrocaPneuKm:F,UltPneuKm:F,Status:15',
-   'Nome:40,Endereco:40,Telefone:20,Categoria:5',
-   'Nome:40,Endereco:40,Telefone:20,Contato:30',
+   'Tipo:25,Marca:30,Placa:10,Modelo:30,Combustivel:15,KmL:F,KmAtual:F,Cor:20,Ano:N,IPVA:20,Seguro:20,KitGas:20,TrocaOleoKm:F,UltOleoKm:F,TrocaPneuKm:F,UltPneuKm:F,TrocaFreiosKm:F,UltFreiosKm:F,TrocaFiltrosKm:F,UltFiltrosKm:F,Status:20',
+   'Nome:40,Endereco:80,Telefone:20,Identidade:30,Categoria:15',
+   'Nome:40,Endereco:40,Telefone:20,Telefone2:20,Contato:30',
    'Nome:40','Nome:60','Nome:40',
-   'Numero:N,Inicio:D,Termino:D,Saida:5,Retorno:5,Veiculo:10,Motorista:40,Origem:30,Destino:40,Categoria:30,Curso:15,Motivo:80,Solicitante:40,Ocupantes:N,KmIni:F,KmFim:F,Status:12,AutDAP:30,AutSTO:30,Vigilante:30,SUAP:30',
-   'Data:D,Veiculo:10,Posto:40,Combustivel:15,Litros:F,ValorLitro:F,Pedagio:F,Multa:F,Outros:F',
+   'Numero:N,Inicio:D,Termino:D,Saida:5,Retorno:5,Veiculo:10,Motorista:40,Origem:30,Destino:40,Categoria:30,Curso:15,Motivo:80,Solicitante:40,Ocupantes:N,KmIni:F,KmFim:F,PesoCarga:F,NoPrazo:5,Receita:F,Observacoes:M,Status:12,AutDAP:30,AutSTO:30,Vigilante:30,SUAP:30',
+   'Data:D,NumeroPRIME:30,NumeroViagem:N,Veiculo:10,Posto:40,Combustivel:15,Litros:F,ValorLitro:F,Pedagio:F,Multa:F,Outros:F',
    'Entrada:D,Liberacao:D,Veiculo:10,Tipo:10,Servico:60,Causa:40,Oficina:40,Valor:F',
    'Login:20,Hash:32,Nivel:13,Bloqueado:1',
    'Login:20,Tabela:15,Nivel:13',
@@ -87,10 +87,61 @@ begin
   begin
     C := Cortar(S, ','); N := Cortar(C, ':');
     if C = 'N' then C := 'INTEGER' else if C = 'F' then C := 'DOUBLE'
-    else if C = 'D' then C := 'DATETIME' else C := 'VARCHAR(' + C + ')';
+    else if C = 'D' then C := 'DATETIME'
+    else if C = 'M' then C := 'MEMO'
+    else C := 'VARCHAR(' + C + ')';
     Sql := Sql + ',[' + N + '] ' + C;
   end;
   Con.Execute('CREATE TABLE [' + Nomes[I] + '] (' + Sql + ')');
+end;
+
+procedure AtualizarEsquema(I: Integer);
+var
+  Catalogo, Tabela, Colunas, Coluna: OleVariant;
+  Existentes: TStringList;
+  J, Quantidade: Integer;
+  S, C, N, Tipo: string;
+begin
+  Catalogo := CreateOleObject('ADOX.Catalog');
+  try
+    Catalogo.ActiveConnection := Con.ConnectionString;
+    Tabela := Catalogo.Tables.Item[Nomes[I]];
+    Colunas := Tabela.Columns;
+    Existentes := TStringList.Create;
+    try
+      Existentes.CaseSensitive := False;
+      Quantidade := Colunas.Count;
+      for J := 0 to Quantidade - 1 do
+      begin
+        Coluna := Colunas.Item[J];
+        Existentes.Add(VarToStr(Coluna.Name));
+      end;
+      S := Specs[I];
+      while S <> '' do
+      begin
+        C := Cortar(S, ',');
+        N := Cortar(C, ':');
+        if Existentes.IndexOf(N) < 0 then
+        begin
+          if C = 'N' then Tipo := 'INTEGER'
+          else if C = 'F' then Tipo := 'DOUBLE'
+          else if C = 'D' then Tipo := 'DATETIME'
+          else if C = 'M' then Tipo := 'MEMO'
+          else Tipo := 'VARCHAR(' + C + ')';
+          Con.Execute('ALTER TABLE [' + Nomes[I] + '] ADD COLUMN [' + N +
+            '] ' + Tipo);
+          Existentes.Add(N);
+        end;
+      end;
+    finally
+      Existentes.Free;
+    end;
+  finally
+    Coluna := Unassigned;
+    Colunas := Unassigned;
+    Tabela := Unassigned;
+    Catalogo := Unassigned;
+  end;
 end;
 
 // CSV (;): 1a linha = nomes dos campos; datas dd/mm/aaaa
@@ -219,6 +270,7 @@ begin
   for I := 0 to NT-1 do
   begin
     if Novo then Criar(I);
+    AtualizarEsquema(I);
     T[I] := Copia(I);
     if Novo then Importar(I, Pasta + Nomes[I] + '.csv');
   end;

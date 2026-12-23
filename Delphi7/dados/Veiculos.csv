@@ -1,14 +1,14 @@
-Placa;Modelo;KmL;KmAtual;Status
-JRH-2780;Caminhão;3,7;10000;Disponível
-OUK-7475;Onibus G7;2,5;150000;Disponível
-TKL-8F99;Hb20;10;;Disponível
-JRJ-9195;Ônibus Branco;3,5;;Disponível
-JOA-1902;Micro Ônibus;5,5;;Disponível
-JOP-0773;Sprinter;7;;Disponível
-MFV-8819;Parati;10;;Disponível
-PJY-9091;Ford KA;10;;Disponível
-OUY-2193;Gol-G5;10;;Disponível
-OZV-3088;Gol-G5;10;;Disponível
-jrd-2214;Fiat Strada;10;;Disponível
-JKZ0155;;5;;Disponível
-OLP-3875;Iveco;;;Disponível
+Tipo;Marca;Placa;Modelo;Combustivel;KmL;KmAtual;Cor;Ano;IPVA;Seguro;KitGas;TrocaOleoKm;UltOleoKm;TrocaPneuKm;UltPneuKm;TrocaFreiosKm;UltFreiosKm;TrocaFiltrosKm;UltFiltrosKm;Status
+Caminhão;Caminhão;JRH-2780;Caminhão;;3,7;10000;Branco;2010;Pago;Não Possui;Não Possui;10000;1400;1000;10500;40000;12000;;;Disponível
+Onibus G7;Onibus G7;OUK-7475;Onibus G7;;2,5;150000;Prata;2012;Pago;Não Possui;Não Possui;;;;;;;;;Disponível
+Hb20;Hb20;TKL-8F99;Hb20;;10;;Branco;2012;Pago;Pago;Não Possui;;;;;;;;;Disponível
+Ônibus Branco;Ônibus Branco;JRJ-9195;Ônibus Branco;;3,5;;Branco;;Pago;Não Possui;Não Possui;;;;;;;;;Disponível
+Micro Ônibus;Micro Ônibus;JOA-1902;Micro Ônibus;;5,5;;Branco;;Pago;Não Possui;Não Possui;;;;;;;;;Disponível
+Sprinter;Sprinter;JOP-0773;Sprinter;;7;;Branco;;Pago;Não Possui;Não Possui;;;;;;;;;Disponível
+Parati;Parati;MFV-8819;Parati;;10;;Branco;;Pago;Pago;Não Possui;;;;;;;;;Disponível
+Ford KA;Ford KA;PJY-9091;Ford KA;;10;;Branco;2016;Pago;Não Possui;Não Possui;;;;;;;;;Disponível
+Gol-G5;Gol-G5;OUY-2193;Gol-G5;;10;;Branco;;Pago;Não Possui;Não Possui;;;;;;;;;Disponível
+Gol-G5;Gol-G5;OZV-3088;Gol-G5;;10;;Branco;;Pago;Não Possui;Não Possui;;;;;;;;;Disponível
+Fiat Strada;Fiat StradA;jrd-2214;Fiat Strada;;10;;Branco;;Pago;Não Possui;Não Possui;;;;;;;;;Disponível
+;D-20;JKZ0155;;;5;;Branca;;Pago;Não Possui;Não Possui;;;;;;;;;Disponível
+;;OLP-3875;Iveco;;;;;;;;;;;;;;;;;Disponível

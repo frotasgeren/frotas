@@ -1,6 +1,7 @@
 unit uFrmCadastroBase;
 interface
-uses Windows, SysUtils, DateUtils, Classes, Controls, Forms, Dialogs, StdCtrls,
+uses Windows, SysUtils, DateUtils, Classes, Controls, Forms, Dialogs, Graphics,
+  StdCtrls,
   ExtCtrls, ComCtrls, Variants, DB, ADODB, ShellAPI, uDados, uUIUtils,
   uFleetMetrics;
 type
@@ -66,11 +67,26 @@ function RotuloCampo(ATab: Integer; const Campo: string): string;
 begin
   Result := Campo;
   if Campo = 'KmL' then Result := 'Consumo m' + #233 + 'dio autom' + #225 + 'tico (km/l)'
+  else if (Campo = 'Tipo') and (ATab = 0) then Result := 'Tipo de ve' + #237 + 'culo'
+  else if Campo = 'Marca' then Result := 'Marca'
+  else if Campo = 'Cor' then Result := 'Cor'
+  else if Campo = 'Ano' then Result := 'Ano de fabrica' + #231 + #227 + 'o'
+  else if Campo = 'IPVA' then Result := 'Situa' + #231 + #227 + 'o do IPVA'
+  else if Campo = 'Seguro' then Result := 'Situa' + #231 + #227 + 'o do seguro'
+  else if Campo = 'KitGas' then Result := 'Kit G' + #225 + 's'
+  else if Campo = 'Identidade' then Result := 'Documento de identidade'
+  else if (Campo = 'Categoria') and (ATab = 1) then
+    Result := 'Habilita' + #231 + #227 + 'o para categorias'
+  else if Campo = 'Telefone2' then Result := 'Telefone 2'
   else if Campo = 'KmAtual' then Result := 'Od' + #244 + 'metro atual (km)'
   else if Campo = 'TrocaOleoKm' then Result := 'Intervalo de troca do ' + #243 + 'leo (km)'
   else if Campo = 'UltOleoKm' then Result := 'Km da ' + #250 + 'ltima troca do ' + #243 + 'leo'
   else if Campo = 'TrocaPneuKm' then Result := 'Intervalo de troca dos pneus (km)'
   else if Campo = 'UltPneuKm' then Result := 'Km da ' + #250 + 'ltima troca dos pneus'
+  else if Campo = 'TrocaFreiosKm' then Result := 'Intervalo de troca dos freios (km)'
+  else if Campo = 'UltFreiosKm' then Result := 'Km da ' + #250 + 'ltima troca dos freios'
+  else if Campo = 'TrocaFiltrosKm' then Result := 'Intervalo de troca dos filtros (km)'
+  else if Campo = 'UltFiltrosKm' then Result := 'Km da ' + #250 + 'ltima troca dos filtros'
   else if Campo = 'Veiculo' then Result := 'Ve' + #237 + 'culo / placa'
   else if Campo = 'Motorista' then Result := 'Motorista'
   else if Campo = 'Oficina' then Result := 'Oficina'
@@ -86,12 +102,19 @@ begin
   else if Campo = 'Categoria' then Result := 'Categoria da viagem'
   else if Campo = 'Motivo' then Result := 'Finalidade / motivo'
   else if Campo = 'Ocupantes' then Result := 'Quantidade de ocupantes'
+  else if Campo = 'PesoCarga' then Result := 'Peso da carga (kg)'
+  else if Campo = 'NoPrazo' then Result := 'Viagem realizada no prazo'
+  else if Campo = 'Receita' then Result := 'Receita da viagem (R$)'
+  else if Campo = 'Observacoes' then Result := 'Observa' + #231 + #245 + 'es'
+  else if Campo = 'NumeroViagem' then Result := 'N' + #250 + 'mero da viagem vinculada'
+  else if Campo = 'NumeroPRIME' then Result := 'N' + #250 + 'mero interno PRIME'
   else if Campo = 'AutDAP' then Result := 'Autoriza' + #231 + #227 + 'o DAP'
   else if Campo = 'AutSTO' then Result := 'Autoriza' + #231 + #227 + 'o do setor de oficina'
   else if Campo = 'Vigilante' then Result := 'Vigilante'
   else if Campo = 'Bloqueado' then Result := 'Usu' + #225 + 'rio bloqueado (S/N)'
   else if Campo = 'Hash' then Result := 'Senha';
-  if (ATab = 6) and (Campo = 'Numero') then Result := 'Numero da viagem';
+  if (ATab = 6) and (Campo = 'Numero') then Result := 'N' + #250 + 'mero da viagem';
+  if (ATab = 6) and (Campo = 'Categoria') then Result := 'Categoria do motivo';
   if (ATab = 0) and (Campo = 'KmL') then
     Result := 'Consumo m' + #233 + 'dio autom' + #225 + 'tico (' +
       #250 + 'ltimas 5 viagens, km/l)';
@@ -135,6 +158,7 @@ var
   I: Integer;
 begin
   C.Style := csDropDownList;
+  if (FieldName = 'Tipo') and (Tab = 0) then C.Style := csDropDown;
   C.Items.Add('');
   if FieldName = 'Veiculo' then AddTableOptions(C, 0, 'Placa')
   else if FieldName = 'Motorista' then AddTableOptions(C, 1, 'Nome')
@@ -142,6 +166,8 @@ begin
   else if FieldName = 'Posto' then AddTableOptions(C, 3, 'Nome')
   else if FieldName = 'Servico' then AddTableOptions(C, 4, 'Nome')
   else if FieldName = 'Causa' then AddTableOptions(C, 5, 'Nome')
+  else if (FieldName = 'NumeroViagem') and (Tab = 7) then
+    AddTableOptions(C, 6, 'Numero')
   else if (FieldName = 'Login') and (Tab = 10) then AddTableOptions(C, 9, 'Login')
   else if (FieldName = 'Tabela') and (Tab = 10) then
     for I := 0 to NT-1 do C.Items.Add(Nomes[I])
@@ -168,6 +194,27 @@ begin
   begin
     C.Items.Add('Preventiva');
     C.Items.Add('Corretiva');
+  end
+  else if (FieldName = 'Tipo') and (Tab = 0) then
+  begin
+    C.Items.Add(#212 + 'nibus');
+    C.Items.Add('Micro-' + #244 + 'nibus');
+    C.Items.Add('Caminh' + #227 + 'o');
+    C.Items.Add('Van');
+    C.Items.Add('Carro');
+    C.Items.Add('Outro');
+  end
+  else if (FieldName = 'IPVA') or (FieldName = 'Seguro') or
+    (FieldName = 'KitGas') then
+  begin
+    C.Items.Add('Pago');
+    C.Items.Add('N' + #227 + 'o possui');
+    C.Items.Add('Pendente');
+  end
+  else if FieldName = 'NoPrazo' then
+  begin
+    C.Items.Add('Sim');
+    C.Items.Add('N' + #227 + 'o');
   end
   else if FieldName = 'Nivel' then
   begin
@@ -227,7 +274,6 @@ begin
     L.Parent := FieldPanel;
     L.Caption := RotuloCampo(Tab, F.FieldName);
     L.SetBounds(8, Y+4, 178, 18);
-    C := nil;
     if (F.DataType = ftDate) or (F.DataType = ftDateTime) then
     begin
       Picker := TDateTimePicker.Create(Self);
@@ -243,10 +289,13 @@ begin
       (F.FieldName = 'Servico') or (F.FieldName = 'Causa') or
       ((F.FieldName = 'Login') and (Tab = 10)) or
       ((F.FieldName = 'Tabela') and (Tab = 10)) or
+      ((F.FieldName = 'NumeroViagem') and (Tab = 7)) or
       (F.FieldName = 'Curso') or (F.FieldName = 'Nivel') or
       (F.FieldName = 'Bloqueado') or
       ((F.FieldName = 'Categoria') and (Tab = 6)) or
-      ((F.FieldName = 'Tipo') and (Tab = 8)) or
+      ((F.FieldName = 'Tipo') and (Tab in [0, 8])) or
+      (F.FieldName = 'IPVA') or (F.FieldName = 'Seguro') or
+      (F.FieldName = 'KitGas') or (F.FieldName = 'NoPrazo') or
       ((F.FieldName = 'Status') and (Tab in [0, 6])) or
       (F.FieldName = 'Combustivel') then
     begin
@@ -257,7 +306,7 @@ begin
       C := Combo;
       H := 36;
     end
-    else if F.FieldName = 'Motivo' then
+    else if (F.FieldName = 'Motivo') or (F.FieldName = 'Observacoes') then
     begin
       Memo := TMemo.Create(Self);
       Memo.Parent := FieldPanel;
@@ -547,6 +596,7 @@ function TFrmCadastroBase.CanWriteField(const FieldName: string): Boolean;
 begin
   Result := (Perm = 'Administrador') or EhEdicao(Perm);
   if (Tab = 0) and (FieldName = 'KmL') then Result := False;
+  if (Tab = 6) and (FieldName = 'Numero') then Result := False;
   if Perm = 'Vigilante' then
     Result := (Tab = 6) and
       (Pos(',' + FieldName + ',', ',Saida,Retorno,KmIni,KmFim,Vigilante,') > 0);
@@ -698,6 +748,8 @@ end;
 procedure TFrmCadastroBase.DeleteRecord(Sender: TObject);
 var
   VeiculoAnterior: string;
+  Despesas: TADODataSet;
+  NumeroViagem: Integer;
 begin
   if CurrentID = '' then Exit;
   if MessageDlg('Excluir o registro selecionado?', mtConfirmation,
@@ -708,6 +760,23 @@ begin
     begin
       if Tab in [6, 7] then
         VeiculoAnterior := T[Tab].FieldByName('Veiculo').AsString;
+      if Tab = 6 then
+      begin
+        NumeroViagem := T[6].FieldByName('Numero').AsInteger;
+        Despesas := Copia(7);
+        try
+          Despesas.First;
+          while not Despesas.Eof do
+          begin
+            if not Despesas.FieldByName('NumeroViagem').IsNull and
+              (Despesas.FieldByName('NumeroViagem').AsInteger = NumeroViagem) then
+              raise Exception.Create('Remova ou desvincule as despesas antes de excluir a viagem.');
+            Despesas.Next;
+          end;
+        finally
+          Despesas.Free;
+        end;
+      end;
       T[Tab].Delete;
     end;
     if (VeiculoAnterior <> '') and (Tab in [6, 7]) then
@@ -802,6 +871,22 @@ var
       (HH >= 0) and (HH <= 23) and (MM >= 0) and (MM <= 59);
   end;
 begin
+  if Tab = 7 then
+  begin
+    if D.FieldByName('Data').IsNull or (S('Veiculo') = '') then
+      raise Exception.Create('Informe o ve' + #237 + 'culo e a data da despesa.');
+    if not T[0].Locate('Placa', S('Veiculo'), [loCaseInsensitive]) then
+      raise Exception.Create('Selecione um ve' + #237 + 'culo cadastrado.');
+    if not D.FieldByName('NumeroViagem').IsNull then
+    begin
+      if not T[6].Locate('Numero', D.FieldByName('NumeroViagem').AsInteger, []) then
+        raise Exception.Create('Selecione uma viagem cadastrada.');
+      if not TextoIgual(T[6].FieldByName('Veiculo').AsString, S('Veiculo')) then
+        raise Exception.Create('A viagem vinculada deve pertencer ao mesmo ve' +
+          #237 + 'culo da despesa.');
+    end;
+    Exit;
+  end;
   if Tab = 8 then
   begin
     if (S('Veiculo') = '') or (S('Servico') = '') or
@@ -900,9 +985,38 @@ end;
 procedure TFrmCadastroBase.Gravou(D: TDataSet);
 var
   Servico, CampoTroca: string;
-  Km: Double;
+  Km, KmInicial, KmFinal: Double;
 begin
   Registrar('Gravou em ' + Nomes[Tab] + ': ' + D.Fields[1].AsString);
+  if Tab = 6 then
+  begin
+    try
+      if not D.FieldByName('KmIni').IsNull and
+        not D.FieldByName('KmFim').IsNull then
+      begin
+        KmInicial := D.FieldByName('KmIni').AsFloat;
+        KmFinal := D.FieldByName('KmFim').AsFloat;
+        if (KmFinal > KmInicial) and
+          T[0].Locate('Placa', D.FieldByName('Veiculo').AsString,
+            [loCaseInsensitive]) and
+          (T[0].FieldByName('KmAtual').IsNull or
+           (KmFinal > T[0].FieldByName('KmAtual').AsFloat)) then
+        begin
+          T[0].Edit;
+          T[0].FieldByName('KmAtual').AsFloat := KmFinal;
+          T[0].Post;
+        end;
+      end;
+    except
+      on E: Exception do
+      begin
+        if T[0].State in dsEditModes then T[0].Cancel;
+        ShowMessage('Viagem salva, mas o od' + #244 +
+          'metro atual do ve' + #237 + 'culo n' + #227 +
+          'o foi atualizado: ' + E.Message);
+      end;
+    end;
+  end;
   if Tab in [6, 7] then
   begin
     try
@@ -917,14 +1031,23 @@ begin
     end;
   end;
   if Tab <> 8 then Exit;
+  if D.FieldByName('Liberacao').IsNull then Exit;
   Servico := AnsiLowerCase(D.FieldByName('Servico').AsString);
   Servico := StringReplace(Servico, #243, 'o', [rfReplaceAll]);
   CampoTroca := '';
-  if (Pos('trocar', Servico) > 0) and (Pos('pneu', Servico) > 0) then
+  if ((Pos('trocar', Servico) > 0) or (Pos('troca', Servico) > 0)) and
+    (Pos('pneu', Servico) > 0) then
     CampoTroca := 'UltPneuKm'
-  else if (Pos('trocar oleo do motor', Servico) > 0) or
-    TextoIgual(Servico, 'trocar oleo') then
-    CampoTroca := 'UltOleoKm';
+  else if (Pos('oleo do motor', Servico) > 0) or
+    TextoIgual(Servico, 'trocar oleo') or
+    TextoIgual(Servico, 'troca de oleo') then
+    CampoTroca := 'UltOleoKm'
+  else if ((Pos('trocar', Servico) > 0) or (Pos('troca', Servico) > 0)) and
+    (Pos('freio', Servico) > 0) then
+    CampoTroca := 'UltFreiosKm'
+  else if ((Pos('trocar', Servico) > 0) or (Pos('troca', Servico) > 0)) and
+    (Pos('filtro', Servico) > 0) then
+    CampoTroca := 'UltFiltrosKm';
   if CampoTroca = '' then Exit;
   if not T[0].Locate('Placa', D.FieldByName('Veiculo').AsString,
     [loCaseInsensitive]) then

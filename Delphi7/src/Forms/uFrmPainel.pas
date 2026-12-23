@@ -1,6 +1,6 @@
 unit uFrmPainel;
 interface
-uses Windows, SysUtils, Classes, Controls, Forms, StdCtrls, ExtCtrls,
+uses Windows, SysUtils, Classes, Controls, Forms, Graphics, StdCtrls, ExtCtrls,
   ComCtrls, DB, ADODB, uDados;
 type
   TPainelF = class(TForm)
@@ -162,6 +162,18 @@ begin
         Item.SubItems.Add(Modelo);
         Item.SubItems.Add('Troca de pneus');
         Item.SubItems.Add(Troca('Pneus', 'TrocaPneuKm', 'UltPneuKm'));
+        Item.SubItems.Add(Format('Km atual: %.0f', [Km]));
+        Item := Lista.Items.Add;
+        Item.Caption := P;
+        Item.SubItems.Add(Modelo);
+        Item.SubItems.Add('Troca de freios');
+        Item.SubItems.Add(Troca('Freios', 'TrocaFreiosKm', 'UltFreiosKm'));
+        Item.SubItems.Add(Format('Km atual: %.0f', [Km]));
+        Item := Lista.Items.Add;
+        Item.Caption := P;
+        Item.SubItems.Add(Modelo);
+        Item.SubItems.Add('Troca de filtros');
+        Item.SubItems.Add(Troca('Filtros', 'TrocaFiltrosKm', 'UltFiltrosKm'));
         Item.SubItems.Add(Format('Km atual: %.0f', [Km]));
       end
       else

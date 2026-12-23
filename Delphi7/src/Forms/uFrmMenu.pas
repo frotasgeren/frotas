@@ -2,7 +2,7 @@ unit uFrmMenu;
 interface
 procedure Iniciar;
 implementation
-uses Windows, SysUtils, Classes, Controls, Forms, Dialogs, StdCtrls, ExtCtrls,
+uses Windows, SysUtils, Classes, Controls, Forms, Dialogs, Graphics, StdCtrls, ExtCtrls,
   ComCtrls,
   uDados, uUIUtils, uFrmLogin, uFrmViagens, uFrmVeiculos, uFrmMotoristas,
   uFrmOficinas, uFrmPostos, uFrmServicos, uFrmCausas, uFrmUsuarios,

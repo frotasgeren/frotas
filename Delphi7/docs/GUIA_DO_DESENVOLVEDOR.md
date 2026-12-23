@@ -53,6 +53,28 @@ O despacho dos botões está em `TFrmMenu.AbrirCadastro`, em
 `src/Forms/uFrmMenu.pas`. Ao criar uma nova unit, inclua-a no `uses` do menu e
 na lista de units de `Frotas.dpr`.
 
+## Atualização do banco
+
+As definições de campos ficam no array `Specs`, em `uDados.pas`. Na inicialização,
+`AtualizarEsquema` compara cada tabela existente com esse esquema e adiciona
+campos ausentes via ADOX/Jet antes de abrir os datasets; assim, os campos novos
+também ficam disponíveis em bancos já criados. Campos autonuméricos `ID` não
+fazem parte da migração e nunca devem ser gravados pelo aplicativo.
+
+Os campos adicionais da frota acompanham a planilha: características e
+regularidade documental do veículo, identidade/categoria de habilitação do
+motorista, segundo telefone da oficina, carga/receita/observações e vínculo
+opcional entre despesa e viagem, além do número interno PRIME. O painel calcula
+alertas de troca para óleo, pneus, freios e filtros. O odômetro atual avança após salvar uma viagem com
+quilometragem final maior que a inicial e que o valor cadastrado. Atualizações
+de peças só ocorrem em manutenções liberadas; o óleo do câmbio/diferencial não
+é tratado como óleo do motor.
+
+O relatório financeiro considera receita registrada na viagem, despesas de
+combustível/pedágio/multa/outros e manutenção. Custo por km é despesas mais
+manutenção divididas pelos quilômetros válidos. A conta é uma visão gerencial,
+não substitui conferência contábil.
+
 ## Editar no Delphi 7
 
 1. Abra `Frotas.dpr` na IDE.

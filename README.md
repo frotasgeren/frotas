@@ -21,6 +21,8 @@ Requer Delphi 7, ADO e o provedor Microsoft Jet OLEDB 4.0. Sem
   importações, consumo médio e impressão.
 - [Guia do desenvolvedor](Delphi7/docs/GUIA_DO_DESENVOLVEDOR.md): estrutura,
   formulários, codificação e manutenção no Delphi 7.
+- [Status dos requisitos](Delphi7/docs/STATUS_DOS_REQUISITOS.md): recursos
+  concluídos, parciais e pendentes de dados/infraestrutura.
 
 ## Formulários
 
