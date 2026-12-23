@@ -4,6 +4,12 @@ procedure GerarRelatorio;
 implementation
 uses Windows, SysUtils, DateUtils, Classes, Controls, Forms, Dialogs, DB, ADODB,
   ComCtrls, Graphics, StdCtrls, uDados, uUIUtils;
+type
+  TVeiculoResumo = record
+    Placa: string;
+    Viagens, Km, Media, Receita, Despesas, Manutencao, CustoKm, Saldo: Double;
+  end;
+  TVeiculosResumo = array of TVeiculoResumo;
 var
   DIni, DFim: TDateTime;
 
@@ -100,15 +106,31 @@ begin
   end;
 end;
 
+function BarraCusto(const Valor, Maximo: Double): string;
+var
+  Percentual: Integer;
+begin
+  Percentual := 0;
+  if (Maximo > 0) and (Valor > 0) then
+    Percentual := Round(Valor * 100 / Maximo);
+  Result := '<td class="chart-cell"><div class="chart-track">' +
+    '<div class="chart-fill" style="width:' + IntToStr(Percentual) +
+    '%"></div></div><span class="chart-value">R$ ' +
+    Html(FormatFloat('#,##0.00', Valor)) + '</span></td>';
+end;
+
 procedure GerarRelatorio;
 var
   A, B, P, H, Media: string;
   G, KmVeiculo, ReceitaVeiculo, CustoKm, SaldoVeiculo: Double;
   TotalViagens, TotalKm, TotalReceitas, TotalDespesas, TotalManutencao,
     TotalCustos, Saldo: Double;
-  Bar: Integer;
+  MaxCusto: Double;
   Mes, Ini, Fim: TDateTime;
   AnoInicial, AnoFinal, AnoRelatorio, An, Me, Di: Word;
+  Veiculos: TVeiculosResumo;
+  Resumo: TVeiculoResumo;
+  I, N: Integer;
 begin
   if not SelecionarPeriodo(Ini, Fim) then Exit;
   if Ini > Fim then
@@ -127,6 +149,31 @@ begin
   TotalManutencao := Soma(8, '', '');
   TotalCustos := TotalDespesas + TotalManutencao;
   Saldo := TotalReceitas - TotalCustos;
+  SetLength(Veiculos, 0);
+  MaxCusto := 0;
+  T[0].First;
+  while not T[0].Eof do
+  begin
+    P := T[0].FieldByName('Placa').AsString;
+    Resumo.Placa := P;
+    Resumo.Viagens := Soma(6, P, 'n');
+    Resumo.Km := Soma(6, P, 'km');
+    Resumo.Receita := Soma(6, P, 'r');
+    Resumo.Despesas := Soma(7, P, '');
+    Resumo.Manutencao := Soma(8, P, '');
+    Resumo.CustoKm := 0;
+    if Resumo.Km > 0 then
+      Resumo.CustoKm := (Resumo.Despesas + Resumo.Manutencao) / Resumo.Km;
+    Resumo.Saldo := Resumo.Receita - Resumo.Despesas - Resumo.Manutencao;
+    if T[0].FieldByName('KmL').IsNull then Resumo.Media := 0
+    else Resumo.Media := T[0].FieldByName('KmL').AsFloat;
+    G := Resumo.Despesas + Resumo.Manutencao;
+    if G > MaxCusto then MaxCusto := G;
+    N := Length(Veiculos);
+    SetLength(Veiculos, N + 1);
+    Veiculos[N] := Resumo;
+    T[0].Next;
+  end;
   H := '<div class="report-wide"><h1>Relat&oacute;rio de utiliza&ccedil;&atilde;o e despesas da frota</h1>' +
     '<p class="small">Per&iacute;odo: ' + Html(A) + ' a ' + Html(B) + '</p>' +
     '<p class="small">Emitido em: ' + Html(DateTimeToStr(Now)) + '</p>' +
@@ -142,31 +189,25 @@ begin
     '<th class="num">M&eacute;dia km/l</th><th class="num">Receitas (R$)</th>' +
     '<th class="num">Despesas (R$)</th><th class="num">Manuten&ccedil;&atilde;o (R$)</th>' +
     '<th class="num">Custo/km (R$)</th><th class="num">Saldo (R$)</th>' +
-    '<th>Custo relativo</th></tr></thead><tbody>';
-  T[0].First;
-  while not T[0].Eof do
+    '<th>Gastos comparativos</th></tr></thead><tbody>';
+  for I := 0 to High(Veiculos) do
   begin
-    P := T[0].FieldByName('Placa').AsString;
-    KmVeiculo := Soma(6, P, 'km');
-    ReceitaVeiculo := Soma(6, P, 'r');
-    G := Soma(7, P, '') + Soma(8, P, '');
-    CustoKm := 0;
-    if KmVeiculo > 0 then CustoKm := G / KmVeiculo;
-    SaldoVeiculo := ReceitaVeiculo - G;
-    if T[0].FieldByName('KmL').IsNull or
-      (T[0].FieldByName('KmL').AsFloat <= 0) then Media := 'Sem m' + #233 + 'dia'
-    else Media := FormatFloat('0.00', T[0].FieldByName('KmL').AsFloat);
-    Bar := Round(G / 100);
-    if Bar > 400 then Bar := 400;
-    if Bar < 0 then Bar := 0;
+    P := Veiculos[I].Placa;
+    KmVeiculo := Veiculos[I].Km;
+    ReceitaVeiculo := Veiculos[I].Receita;
+    CustoKm := Veiculos[I].CustoKm;
+    SaldoVeiculo := Veiculos[I].Saldo;
+    G := Veiculos[I].Despesas + Veiculos[I].Manutencao;
+    if Veiculos[I].Media <= 0 then Media := 'Sem m' + #233 + 'dia'
+    else Media := FormatFloat('0.00', Veiculos[I].Media);
     H := H + Format('<tr><td>%s</td><td class="num">%.0f</td>' +
       '<td class="num">%.0f</td><td class="num">%s</td>' +
       '<td class="num">%.2f</td><td class="num">%.2f</td>' +
-      '<td class="num">%.2f</td><td class="num">%.4f</td><td class="num">%.2f</td>' +
-      '<td><div class="bar" style="width:%dpx"></div></td></tr>',
-      [Html(P), Soma(6, P, 'n'), KmVeiculo, Html(Media), ReceitaVeiculo,
-       Soma(7, P, ''), Soma(8, P, ''), CustoKm, SaldoVeiculo, Bar]);
-    T[0].Next;
+      '<td class="num">%.2f</td><td class="num">%.4f</td>' +
+      '<td class="num">%.2f</td>',
+      [Html(P), Veiculos[I].Viagens, KmVeiculo, Html(Media), ReceitaVeiculo,
+       Veiculos[I].Despesas, Veiculos[I].Manutencao, CustoKm, SaldoVeiculo]) +
+      BarraCusto(G, MaxCusto) + '</tr>';
   end;
   DecodeDate(Ini, AnoInicial, Me, Di);
   DecodeDate(Fim, AnoFinal, Me, Di);

@@ -95,17 +95,32 @@ var
     B.Tag := Tag;
     B.Font.Name := 'Tahoma';
     B.Font.Size := 9;
+    B.Font.Style := [fsBold];
+    B.Font.Color := RGB(49, 92, 70);
+    B.Cursor := crHandPoint;
   end;
   procedure CriarSecao(P: TWinControl; const Texto: string; Y: Integer);
+  var
+    Cartao: TPanel;
+    Altura: Integer;
   begin
+    Altura := 68;
+    if (P = Conteudo[1]) and (Y = 16) then Altura := 112;
+    Cartao := TPanel.Create(F);
+    Cartao.Parent := P;
+    Cartao.BevelOuter := bvNone;
+    Cartao.Color := clWhite;
+    Cartao.SetBounds(12, Y - 4, P.ClientWidth - 24, Altura);
+    Cartao.Anchors := [akLeft, akTop, akRight];
+    Cartao.SendToBack;
     Titulo := TLabel.Create(F);
     Titulo.Parent := P;
     Titulo.Caption := Texto;
     Titulo.Font.Name := 'Tahoma';
     Titulo.Font.Size := 10;
     Titulo.Font.Style := [fsBold];
-    Titulo.Font.Color := clWindowText;
-    Titulo.SetBounds(18, Y, 760, 22);
+    Titulo.Font.Color := RGB(49, 92, 70);
+    Titulo.SetBounds(26, Y + 2, 760, 22);
   end;
 begin
   Carregar;
@@ -148,21 +163,21 @@ begin
     if F.ClientHeight < 420 then F.ClientHeight := 420;
     F.Font.Name := 'Tahoma';
     F.Font.Size := 9;
-    F.Color := clBtnFace;
+    F.Color := RGB(244, 246, 244);
 
     Header := TPanel.Create(F);
     Header.Parent := F;
     Header.Align := alTop;
     Header.Height := 58;
     Header.BevelOuter := bvNone;
-    Header.Color := clBtnFace;
+    Header.Color := RGB(49, 92, 70);
     Titulo := TLabel.Create(F);
     Titulo.Parent := Header;
     Titulo.Caption := 'Controle de Frotas - IF Baiano';
     Titulo.Font.Name := 'Tahoma';
     Titulo.Font.Size := 14;
     Titulo.Font.Style := [fsBold];
-    Titulo.Font.Color := clWindowText;
+    Titulo.Font.Color := clWhite;
     Titulo.SetBounds(18, 7, 700, 22);
     Subtitulo := TLabel.Create(F);
     Subtitulo.Parent := Header;
@@ -170,7 +185,7 @@ begin
       'rio: ' + Usuario;
     Subtitulo.Font.Name := 'Tahoma';
     Subtitulo.Font.Size := 8;
-    Subtitulo.Font.Color := clGray;
+    Subtitulo.Font.Color := RGB(230, 238, 232);
     Subtitulo.SetBounds(20, 33, 700, 16);
 
     Rodape := TPanel.Create(F);
@@ -178,7 +193,7 @@ begin
     Rodape.Align := alBottom;
     Rodape.Height := 70;
     Rodape.BevelOuter := bvNone;
-    Rodape.Color := clBtnFace;
+    Rodape.Color := clWhite;
     TextoRodape := TLabel.Create(F);
     TextoRodape.Parent := Rodape;
     TextoRodape.Caption := 'Setor de Transportes';
@@ -217,7 +232,7 @@ begin
       Conteudo[I].Parent := Pagina[I];
       Conteudo[I].Align := alClient;
       Conteudo[I].BevelOuter := bvNone;
-      Conteudo[I].Color := clBtnFace;
+      Conteudo[I].Color := RGB(244, 246, 244);
     end;
     Pages.ActivePage := Pagina[0];
 

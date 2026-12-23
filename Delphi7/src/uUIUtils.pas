@@ -72,8 +72,13 @@ begin
       '.signatures{margin-top:18px;border:0}' +
       '.document-title{text-align:center;border-bottom:1px solid #777;' +
       'padding-bottom:8px;margin:12px 0 16px}' +
-      '.small{font-size:9pt;color:#333}.bar{height:7px;background:#748779;' +
-      'border:1px solid #5b6d60}' +
+      '.small{font-size:9pt;color:#333}' +
+      '.chart-cell{min-width:145px}.chart-track{height:12px;width:100%;' +
+      'box-sizing:border-box;background:#e5ebe6;border:1px solid #c8d2ca;' +
+      'border-radius:2px;overflow:hidden}' +
+      '.chart-fill{height:12px;background:#315c46}' +
+      '.chart-value{display:block;text-align:right;font-size:8pt;' +
+      'margin-top:3px;white-space:nowrap}' +
       '.brand-footer{text-align:right;margin:20px 0 0}' +
       '.brand-footer table{width:auto;margin:0 0 0 auto;border:0}' +
       '.brand-footer td{border:0;padding:0 0 0 10px;vertical-align:middle}' +
@@ -85,7 +90,10 @@ begin
       '@media print{@page{size:A4 portrait;margin:14mm}' +
       '@page wide{size:A4 landscape;margin:12mm}' +
       'body{max-width:none;margin:0;padding:0}' +
-      '.finance th,.summary th{background:#e8e8e8;color:#111}' +
+      '.finance th,.summary th{background:#e5ebe6;color:#244834;' +
+      'border-bottom:2px solid #315c46}' +
+      '.chart-track{background:#fff;border-color:#7d8b80}' +
+      '.chart-fill{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
       'a{color:inherit;text-decoration:none}.no-print{display:none!important}' +
       'thead{display:table-header-group}tr{page-break-inside:avoid}' +
       'h1,h2,h3{page-break-after:avoid}}' +

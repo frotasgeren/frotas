@@ -17,6 +17,9 @@ para impressão.
 
 O relatório permite selecionar período e apresenta totais por veículo, receita,
 despesas, manutenção, saldo, custo por km e resultados anuais e mensais. A
-autorização contém os campos e linhas de assinatura do sistema, mas seu corpo
+coluna de gastos comparativos exibe barras proporcionais ao maior custo do
+período selecionado. Os formulários usam tabela financeira com totais
+destacados e cabeçalho repetido ao imprimir. A autorização contém os campos e
+linhas de assinatura do sistema, mas seu corpo
 precisa ser conferido pelo setor responsável contra o formulário institucional
 aprovado antes do uso oficial.

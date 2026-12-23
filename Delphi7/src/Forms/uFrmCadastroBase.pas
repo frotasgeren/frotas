@@ -377,7 +377,7 @@ begin
   ClientHeight := 680;
   if Screen.Height < 760 then ClientHeight := Screen.Height - 80;
   if ClientHeight < 400 then ClientHeight := 400;
-  Color := clBtnFace;
+  Color := RGB(244, 246, 244);
   Font.Name := 'Tahoma';
   Font.Size := 9;
   HeaderPanel := TPanel.Create(Self);
@@ -385,21 +385,21 @@ begin
   HeaderPanel.Align := alTop;
   HeaderPanel.Height := 52;
   HeaderPanel.BevelOuter := bvNone;
-  HeaderPanel.Color := clBtnFace;
+  HeaderPanel.Color := RGB(49, 92, 70);
   L := TLabel.Create(Self);
   L.Parent := HeaderPanel;
   L.Caption := Nomes[Tab];
   L.Font.Name := 'Tahoma';
   L.Font.Size := 13;
   L.Font.Style := [fsBold];
-  L.Font.Color := clWindowText;
+  L.Font.Color := clWhite;
   L.SetBounds(18, 6, 700, 22);
   SubTitle := TLabel.Create(Self);
   SubTitle.Parent := HeaderPanel;
   SubTitle.Caption := 'Pesquise um registro, selecione-o para consultar ou use Novo para cadastrar.';
   SubTitle.Font.Name := 'Tahoma';
   SubTitle.Font.Size := 8;
-  SubTitle.Font.Color := clGray;
+  SubTitle.Font.Color := RGB(230, 238, 232);
   SubTitle.SetBounds(20, 31, 850, 16);
 
   TopPanel := TPanel.Create(Self);
@@ -407,16 +407,17 @@ begin
   TopPanel.Align := alTop;
   TopPanel.Height := 50;
   TopPanel.BevelOuter := bvNone;
-  TopPanel.Color := clBtnFace;
+  TopPanel.Color := RGB(235, 240, 236);
   CompactLayout := ClientWidth < 950;
   SearchLabel := TLabel.Create(Self);
   SearchLabel.Parent := TopPanel;
   SearchLabel.Caption := 'Buscar:';
   SearchLabel.Font.Style := [fsBold];
+  SearchLabel.Font.Color := RGB(49, 92, 70);
   SearchLabel.SetBounds(12, 15, 45, 18);
   SearchBox := TEdit.Create(Self);
   SearchBox.Parent := TopPanel;
-  SearchBox.SetBounds(60, 10, 210, 26);
+  SearchBox.SetBounds(60, 10, 230, 28);
   SearchBox.OnChange := SearchChanged;
   if Tab in [6, 7, 8] then
   begin
@@ -491,7 +492,9 @@ begin
   ListHeading.Font.Name := 'Tahoma';
   ListHeading.Font.Size := 9;
   ListHeading.Font.Style := [fsBold];
-  ListHeading.Font.Color := clWindowText;
+  ListHeading.Font.Color := RGB(49, 92, 70);
+  ListHeading.Color := RGB(235, 240, 236);
+  ListHeading.Transparent := False;
   ListHeading.AutoSize := False;
   ListHeading.Height := 38;
   ListHeading.Layout := tlCenter;
@@ -518,7 +521,7 @@ begin
   BottomPanel.Align := alBottom;
   BottomPanel.Height := 56;
   BottomPanel.BevelOuter := bvNone;
-  BottomPanel.Color := clBtnFace;
+  BottomPanel.Color := clWhite;
   BNew := Botao(Self, BottomPanel, 'Novo', 8, 9, 70, 30, NewRecord);
   BEdit := Botao(Self, BottomPanel, 'Editar', 82, 9, 70, 30, EditRecord);
   BSave := Botao(Self, BottomPanel, 'Salvar', 156, 9, 70, 30, SaveRecord);
