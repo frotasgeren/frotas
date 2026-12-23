@@ -12,7 +12,8 @@ const
    'Nome:40,Endereco:80,Telefone:20,Identidade:30,Categoria:15',
    'Nome:40,Endereco:40,Telefone:20,Telefone2:20,Contato:30',
    'Nome:40','Nome:60','Nome:40',
-   'Numero:N,Inicio:D,Termino:D,Saida:5,Retorno:5,Veiculo:10,Motorista:40,Origem:30,Destino:40,Categoria:30,Curso:15,Motivo:80,Solicitante:40,Ocupantes:N,KmIni:F,KmFim:F,PesoCarga:F,NoPrazo:5,Receita:F,Observacoes:M,Status:12,AutDAP:30,AutSTO:30,Vigilante:30,SUAP:30',
+   'Numero:N,Inicio:D,Termino:D,Saida:5,Retorno:5,Veiculo:10,Motorista:40,Origem:30,Destino:40,Categoria:30,Curso:15,Motivo:80,' +
+   'Solicitante:40,Ocupantes:N,KmIni:F,KmFim:F,PesoCarga:F,NoPrazo:5,Receita:F,Observacoes:M,Status:12,AutDAP:30,AutSTO:30,Vigilante:30,SUAP:30',
    'Data:D,NumeroPRIME:30,NumeroViagem:N,Veiculo:10,Posto:40,Combustivel:15,Litros:F,ValorLitro:F,Pedagio:F,Multa:F,Outros:F',
    'Entrada:D,Liberacao:D,Veiculo:10,Tipo:10,Servico:60,Causa:40,Oficina:40,Valor:F',
    'Login:20,Hash:32,Nivel:13,Bloqueado:1',
