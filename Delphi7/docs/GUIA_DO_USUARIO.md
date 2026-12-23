@@ -26,7 +26,10 @@ garanta permissão de gravação para os usuários.
   arquivo de exemplo real do sistema PRIME.
 
 Cada tela tem uma classe e uma unit próprias. Os cadastros compartilham o
-comportamento comum de inclusão, edição, busca e exclusão. O visual é montado
+comportamento comum de inclusão, edição, busca e exclusão. Selecione um registro
+e use **Editar** para alterá-lo; **Salvar** confirma a alteração e **Cancelar**
+descarta as mudanças ainda não salvas. Os botões disponíveis dependem do nível
+de acesso. O visual é montado
 por código, não por arquivos `.dfm`; consulte o
 [guia do desenvolvedor](GUIA_DO_DESENVOLVEDOR.md) para saber como editar as
 telas no Delphi.

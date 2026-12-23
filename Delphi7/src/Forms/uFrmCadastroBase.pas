@@ -23,7 +23,7 @@ type
     IsNew: Boolean;
     CurrentID: string;
     PreviousVehicle: string;
-    BNew, BSave, BCancel, BDelete: TButton;
+    BNew, BEdit, BSave, BCancel, BDelete: TButton;
     BApplyPeriod, BClearPeriod, BPrintTable: TButton;
     procedure Build; virtual;
   private
@@ -42,7 +42,9 @@ type
     procedure ClearEditors;
     procedure SetEditing(Value: Boolean);
     procedure SaveEditorValue(F: TField; C: TWinControl);
+    function CanEditRecord: Boolean;
     procedure NewRecord(Sender: TObject);
+    procedure EditRecord(Sender: TObject);
     procedure SaveRecord(Sender: TObject);
     procedure CancelRecord(Sender: TObject);
     procedure DeleteRecord(Sender: TObject);
@@ -517,32 +519,24 @@ begin
   BottomPanel.Height := 56;
   BottomPanel.BevelOuter := bvNone;
   BottomPanel.Color := clBtnFace;
-  BNew := Botao(Self, BottomPanel, 'Novo', 8, 9, 78, 30, NewRecord);
-  BSave := Botao(Self, BottomPanel, 'Salvar', 90, 9, 78, 30, SaveRecord);
-  BCancel := Botao(Self, BottomPanel, 'Cancelar', 172, 9, 82, 30, CancelRecord);
-  BDelete := Botao(Self, BottomPanel, 'Excluir', 258, 9, 78, 30, DeleteRecord);
+  BNew := Botao(Self, BottomPanel, 'Novo', 8, 9, 70, 30, NewRecord);
+  BEdit := Botao(Self, BottomPanel, 'Editar', 82, 9, 70, 30, EditRecord);
+  BSave := Botao(Self, BottomPanel, 'Salvar', 156, 9, 70, 30, SaveRecord);
+  BCancel := Botao(Self, BottomPanel, 'Cancelar', 230, 9, 76, 30, CancelRecord);
+  BDelete := Botao(Self, BottomPanel, 'Excluir', 310, 9, 72, 30, DeleteRecord);
   if Tab in [6, 7, 8] then
   begin
     if (Tab = 6) and (ClientWidth < 780) then
-      BPrintTable := Botao(Self, BottomPanel, 'Tabela', 340, 9, 86, 30, PrintTable)
+      BPrintTable := Botao(Self, BottomPanel, 'Tabela', 388, 9, 88, 30, PrintTable)
     else
-      BPrintTable := Botao(Self, BottomPanel, 'Imprimir tabela', 340, 9, 112, 30, PrintTable);
+      BPrintTable := Botao(Self, BottomPanel, 'Imprimir tabela', 388, 9, 100, 30, PrintTable);
   end;
   if Tab = 6 then
   begin
-    if ClientWidth < 780 then
-    begin
-      Botao(Self, BottomPanel, 'Autoriza' + #231 + #227 + 'o', 430, 9, 128, 30, Autorizacao);
-      with Botao(Self, BottomPanel, 'Formul' + #225 + 'rio em branco',
-        564, 9, 130, 30, Autorizacao) do Tag := 1;
-    end
-    else
-    begin
-      Botao(Self, BottomPanel, 'Imprimir autoriza' + #231 + #227 + 'o',
-        456, 9, 142, 30, Autorizacao);
-      with Botao(Self, BottomPanel, 'Formul' + #225 + 'rio em branco',
-        604, 9, 150, 30, Autorizacao) do Tag := 1;
-    end;
+    Botao(Self, BottomPanel, 'Autoriza' + #231 + #227 + 'o',
+      494, 9, 130, 30, Autorizacao);
+    with Botao(Self, BottomPanel, 'Form. em branco',
+      630, 9, 124, 30, Autorizacao) do Tag := 1;
   end;
   if Tab = 9 then
   begin
@@ -552,17 +546,9 @@ begin
     PasswordEdit := TEdit.Create(Self);
     PasswordEdit.Parent := BottomPanel;
     PasswordEdit.PasswordChar := '*';
-    if ClientWidth < 940 then
-    begin
-      L.SetBounds(370, 16, 75, 18);
-      PasswordEdit.SetBounds(450, 12, ClientWidth - 470, 24);
-      if PasswordEdit.Width > 220 then PasswordEdit.Width := 220;
-    end
-    else
-    begin
-      L.SetBounds(710, 16, 75, 18);
-      PasswordEdit.SetBounds(785, 12, 150, 24);
-    end;
+    L.SetBounds(394, 16, 75, 18);
+    PasswordEdit.SetBounds(472, 12, ClientWidth - 484, 24);
+    if PasswordEdit.Width > 220 then PasswordEdit.Width := 220;
   end;
 
   T[Tab].BeforePost := Validar;
@@ -618,6 +604,7 @@ begin
     RecordList.Items.Add('');
     CurrentID := '';
     ClearEditors;
+    SetEditing(False);
   end;
   RecordList.Enabled := not IsNew and (IDs.Count > 0);
 end;
@@ -906,6 +893,12 @@ begin
       (Pos(',' + FieldName + ',', ',Saida,Retorno,KmIni,KmFim,Vigilante,') > 0);
 end;
 
+function TFrmCadastroBase.CanEditRecord: Boolean;
+begin
+  Result := (Perm = 'Administrador') or EhEdicao(Perm) or
+    ((Perm = 'Vigilante') and (Tab = 6));
+end;
+
 procedure TFrmCadastroBase.SetEditing(Value: Boolean);
 var
   I: Integer;
@@ -927,15 +920,17 @@ begin
   end;
   if PasswordEdit <> nil then
     PasswordEdit.Enabled := Value and (Perm = 'Administrador');
-  BNew.Enabled := (Perm = 'Administrador') or EhEdicao(Perm);
-  if Perm = 'Vigilante' then BNew.Enabled := False;
-  BSave.Enabled := Value and ((Perm = 'Administrador') or EhEdicao(Perm) or
-    (Perm = 'Vigilante'));
+  BNew.Enabled := not Value and
+    ((Perm = 'Administrador') or EhEdicao(Perm));
+  BEdit.Enabled := not Value and (CurrentID <> '') and CanEditRecord;
+  BSave.Enabled := Value and CanEditRecord;
   BCancel.Enabled := Value;
-  BDelete.Enabled := not Value and ((Perm = 'Administrador') or EhEdicao(Perm));
+  BDelete.Enabled := not Value and (CurrentID <> '') and
+    ((Perm = 'Administrador') or EhEdicao(Perm));
   if Tab = 11 then
   begin
     BNew.Enabled := False;
+    BEdit.Enabled := False;
     BSave.Enabled := False;
     BDelete.Enabled := False;
   end;
@@ -1004,6 +999,13 @@ begin
   SetEditing(True);
 end;
 
+procedure TFrmCadastroBase.EditRecord(Sender: TObject);
+begin
+  if (CurrentID = '') or not CanEditRecord then Exit;
+  IsNew := False;
+  SetEditing(True);
+end;
+
 procedure TFrmCadastroBase.SaveRecord(Sender: TObject);
 var
   I: Integer;
@@ -1063,9 +1065,20 @@ end;
 
 procedure TFrmCadastroBase.CancelRecord(Sender: TObject);
 begin
-  IsNew := False;
-  SetEditing(False);
-  RefreshList;
+  if IsNew then
+  begin
+    IsNew := False;
+    SetEditing(False);
+    RefreshList;
+  end
+  else if CurrentID <> '' then
+    LoadRecord
+  else
+  begin
+    IsNew := False;
+    SetEditing(False);
+    RefreshList;
+  end;
 end;
 
 procedure TFrmCadastroBase.DeleteRecord(Sender: TObject);
