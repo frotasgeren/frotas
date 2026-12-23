@@ -14,9 +14,11 @@ type
     PeriodFrom, PeriodTo: TDateTimePicker;
     CourseFilter: TComboBox;
     RecordList: TListBox;
+    ListHeading: TLabel;
     FieldPanel: TScrollBox;
     PasswordEdit: TEdit;
     IDs: TStringList;
+    ListDetails: TStringList;
     Editors: TEditorArray;
     IsNew: Boolean;
     CurrentID: string;
@@ -31,6 +33,8 @@ type
     procedure RefreshList;
     procedure SearchChanged(Sender: TObject);
     procedure SelectRecord(Sender: TObject);
+    procedure DrawRecordItem(Control: TWinControl; Index: Integer;
+      Rect: TRect; State: TOwnerDrawState);
     procedure LoadRecord;
     procedure ClearEditors;
     procedure SetEditing(Value: Boolean);
@@ -42,6 +46,7 @@ type
     function CanWriteField(const FieldName: string): Boolean;
     function InPeriod(D: TDataSet): Boolean;
     function RecordTitle(D: TDataSet): string;
+    function RecordSubtitle(D: TDataSet): string;
     procedure Filtrar(Sender: TObject);
     procedure LimparPeriodo(Sender: TObject);
     procedure PorCurso(Sender: TObject);
@@ -357,8 +362,6 @@ begin
   Color := clBtnFace;
   Font.Name := 'Tahoma';
   Font.Size := 9;
-  IDs := TStringList.Create;
-
   HeaderPanel := TPanel.Create(Self);
   HeaderPanel.Parent := Self;
   HeaderPanel.Align := alTop;
@@ -463,18 +466,27 @@ begin
   if ClientWidth < 870 then LeftPanel.Width := 245;
   LeftPanel.BevelOuter := bvNone;
   LeftPanel.Color := clWhite;
-  L := TLabel.Create(Self);
-  L.Parent := LeftPanel;
-  L.Align := alTop;
-  L.Caption := '  Registros encontrados';
-  L.Font.Style := [fsBold];
-  L.Font.Color := clWindowText;
-  L.Height := 34;
+  ListHeading := TLabel.Create(Self);
+  ListHeading.Parent := LeftPanel;
+  ListHeading.Align := alTop;
+  ListHeading.Caption := '  Registros encontrados';
+  ListHeading.Font.Name := 'Tahoma';
+  ListHeading.Font.Size := 9;
+  ListHeading.Font.Style := [fsBold];
+  ListHeading.Font.Color := clWindowText;
+  ListHeading.AutoSize := False;
+  ListHeading.Height := 38;
+  ListHeading.Layout := tlCenter;
   RecordList := TListBox.Create(Self);
   RecordList.Parent := LeftPanel;
   RecordList.Align := alClient;
   RecordList.Font.Name := 'Tahoma';
+  RecordList.Style := lbOwnerDrawFixed;
+  RecordList.ItemHeight := 54;
+  RecordList.OnDrawItem := DrawRecordItem;
   RecordList.OnClick := SelectRecord;
+  IDs := TStringList.Create;
+  ListDetails := TStringList.Create;
 
   FieldPanel := TScrollBox.Create(Self);
   FieldPanel.Parent := Self;
@@ -553,6 +565,7 @@ begin
   CurrentSearch := UpperCase(Trim(SearchBox.Text));
   RecordList.Items.BeginUpdate;
   IDs.Clear;
+  ListDetails.Clear;
   RecordList.Items.Clear;
   D := T[Tab];
   D.DisableControls;
@@ -568,7 +581,8 @@ begin
         (Pos(CurrentSearch, UpperCase(S)) > 0)) then
       begin
         IDs.Add(D.FieldByName('ID').AsString);
-        RecordList.Items.Add(D.FieldByName('ID').AsString + ' - ' + RecordTitle(D));
+        RecordList.Items.Add(RecordTitle(D));
+        ListDetails.Add(RecordSubtitle(D));
       end;
       D.Next;
     end;
@@ -578,14 +592,18 @@ begin
   end;
   if IDs.Count > 0 then
   begin
+    ListHeading.Caption := Format('  Registros encontrados (%d)', [IDs.Count]);
     RecordList.ItemIndex := 0;
     SelectRecord(nil);
   end
   else
   begin
+    ListHeading.Caption := '  Registros encontrados (0)';
+    RecordList.Items.Add('');
     CurrentID := '';
     ClearEditors;
   end;
+  RecordList.Enabled := not IsNew and (IDs.Count > 0);
 end;
 
 function TFrmCadastroBase.InPeriod(D: TDataSet): Boolean;
@@ -622,9 +640,182 @@ begin
     Result := Result + ' - ' + D.FieldByName('Veiculo').AsString;
 end;
 
+function TFrmCadastroBase.RecordSubtitle(D: TDataSet): string;
+var
+  F: TField;
+  S: string;
+  Valor: Double;
+  function Campo(const Nome: string): string;
+  var
+    CampoAtual: TField;
+  begin
+    Result := '';
+    CampoAtual := D.FindField(Nome);
+    if (CampoAtual <> nil) and not CampoAtual.IsNull then
+      Result := Trim(CampoAtual.AsString);
+  end;
+  function Juntar(const A, B: string): string;
+  begin
+    if A = '' then Result := B
+    else if B = '' then Result := A
+    else Result := A + '  |  ' + B;
+  end;
+begin
+  case Tab of
+    0:
+      begin
+        S := Campo('Tipo');
+        S := Juntar(S, Campo('Status'));
+        F := D.FindField('KmAtual');
+        if (F <> nil) and not F.IsNull then
+          S := Juntar(S, FormatFloat('#,##0', F.AsFloat) + ' km');
+        Result := S;
+      end;
+    1:
+      Result := Juntar(Campo('Categoria'), Campo('Telefone'));
+    2:
+      Result := Juntar(Campo('Contato'), Campo('Telefone'));
+    3:
+      Result := 'Posto de abastecimento';
+    4:
+      Result := 'Servi' + #231 + 'o cadastrado';
+    5:
+      Result := 'Causa cadastrada';
+    6:
+      begin
+        F := D.FindField('Inicio');
+        if (F <> nil) and not F.IsNull then
+          S := FormatDateTime('dd/mm/yyyy', F.AsDateTime)
+        else S := '';
+        Result := Juntar(S, Campo('Veiculo'));
+        Result := Juntar(Result, Campo('Status'));
+      end;
+    7:
+      begin
+        F := D.FindField('Data');
+        if (F <> nil) and not F.IsNull then
+          S := FormatDateTime('dd/mm/yyyy', F.AsDateTime)
+        else S := '';
+        F := D.FindField('Litros');
+        if F <> nil then Valor := F.AsFloat * D.FieldByName('ValorLitro').AsFloat
+        else Valor := 0;
+        Valor := Valor + D.FieldByName('Pedagio').AsFloat +
+          D.FieldByName('Multa').AsFloat + D.FieldByName('Outros').AsFloat;
+        S := Juntar(S, Campo('Veiculo'));
+        Result := Juntar(S, 'R$ ' + FormatFloat('#,##0.00', Valor));
+      end;
+    8:
+      begin
+        F := D.FindField('Entrada');
+        if (F <> nil) and not F.IsNull then
+          S := FormatDateTime('dd/mm/yyyy', F.AsDateTime)
+        else S := '';
+        if Campo('Liberacao') = '' then S := Juntar(S, 'Em aberto')
+        else S := Juntar(S, 'Conclu' + #237 + 'da');
+        S := Juntar(S, Campo('Tipo'));
+        Result := Juntar(S, 'R$ ' + FormatFloat('#,##0.00',
+          D.FieldByName('Valor').AsFloat));
+      end;
+    9:
+      begin
+        S := Campo('Nivel');
+        if Campo('Bloqueado') = 'S' then S := Juntar(S, 'Bloqueado')
+        else S := Juntar(S, 'Ativo');
+        Result := S;
+      end;
+    10:
+      Result := Juntar(Campo('Tabela'), Campo('Nivel'));
+    11:
+      Result := Juntar(Campo('DataHora'), Campo('Login'));
+  else
+    Result := '';
+  end;
+end;
+
 procedure TFrmCadastroBase.SearchChanged(Sender: TObject);
 begin
   if not IsNew then RefreshList;
+end;
+
+procedure TFrmCadastroBase.DrawRecordItem(Control: TWinControl; Index: Integer;
+  Rect: TRect; State: TOwnerDrawState);
+var
+  Lista: TListBox;
+  Area, AreaID: TRect;
+  CorTexto, CorDetalhe: TColor;
+  Titulo, Detalhe, Identificador: string;
+begin
+  Lista := TListBox(Control);
+  Lista.Canvas.Font.Name := 'Tahoma';
+  Lista.Canvas.Brush.Style := bsSolid;
+  if Index >= ListDetails.Count then
+  begin
+    Lista.Canvas.Brush.Color := clWhite;
+    Lista.Canvas.Font.Size := 9;
+    Lista.Canvas.Font.Style := [fsBold];
+    Lista.Canvas.Font.Color := clGray;
+    Lista.Canvas.FillRect(Rect);
+    Titulo := 'Nenhum registro encontrado';
+    Area := Rect;
+    Area.Top := Rect.Top + 7;
+    Area.Bottom := Rect.Top + 27;
+    DrawText(Lista.Canvas.Handle, PChar(Titulo), Length(Titulo), Area,
+      DT_CENTER or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS);
+    Titulo := 'Revise a busca e os filtros';
+    Area.Top := Rect.Top + 27;
+    Area.Bottom := Rect.Bottom - 4;
+    Lista.Canvas.Font.Size := 8;
+    Lista.Canvas.Font.Style := [];
+    DrawText(Lista.Canvas.Handle, PChar(Titulo), Length(Titulo), Area,
+      DT_CENTER or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS);
+    Exit;
+  end;
+  if odSelected in State then
+  begin
+    Lista.Canvas.Brush.Color := clHighlight;
+    CorTexto := clHighlightText;
+    CorDetalhe := clHighlightText;
+  end
+  else
+  begin
+    if (Index mod 2) = 0 then Lista.Canvas.Brush.Color := clWhite
+    else Lista.Canvas.Brush.Color := $00F7F7F7;
+    CorTexto := clWindowText;
+    CorDetalhe := clGray;
+  end;
+  Lista.Canvas.FillRect(Rect);
+  Area := Rect;
+  Inc(Area.Left, 10);
+  Dec(Area.Right, 8);
+  Area.Top := Rect.Top + 7;
+  Area.Bottom := Rect.Top + 26;
+  Titulo := Lista.Items[Index];
+  AreaID := Area;
+  AreaID.Left := Rect.Right - 48;
+  Area.Right := AreaID.Left - 6;
+  Lista.Canvas.Font.Size := 9;
+  Lista.Canvas.Font.Style := [fsBold];
+  Lista.Canvas.Font.Color := CorTexto;
+  DrawText(Lista.Canvas.Handle, PChar(Titulo), Length(Titulo), Area,
+    DT_LEFT or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS);
+  Identificador := '#' + IDs[Index];
+  Lista.Canvas.Font.Size := 8;
+  Lista.Canvas.Font.Style := [];
+  Lista.Canvas.Font.Color := CorDetalhe;
+  DrawText(Lista.Canvas.Handle, PChar(Identificador), Length(Identificador),
+    AreaID, DT_RIGHT or DT_VCENTER or DT_SINGLELINE);
+  Detalhe := ListDetails[Index];
+  Area.Right := Rect.Right - 8;
+  Area.Top := Rect.Top + 27;
+  Area.Bottom := Rect.Bottom - 4;
+  Lista.Canvas.Font.Size := 8;
+  Lista.Canvas.Font.Style := [];
+  Lista.Canvas.Font.Color := CorDetalhe;
+  DrawText(Lista.Canvas.Handle, PChar(Detalhe), Length(Detalhe), Area,
+    DT_LEFT or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS);
+  Lista.Canvas.Pen.Color := $00E6E6E6;
+  Lista.Canvas.MoveTo(Rect.Left + 10, Rect.Bottom - 1);
+  Lista.Canvas.LineTo(Rect.Right - 8, Rect.Bottom - 1);
 end;
 
 procedure TFrmCadastroBase.SelectRecord(Sender: TObject);
@@ -733,7 +924,7 @@ begin
     BDelete.Enabled := False;
   end;
   SearchBox.Enabled := not Value;
-  RecordList.Enabled := not Value;
+  RecordList.Enabled := not Value and (IDs.Count > 0);
   if PeriodFrom <> nil then PeriodFrom.Enabled := not Value;
   if PeriodTo <> nil then PeriodTo.Enabled := not Value;
   if CourseFilter <> nil then CourseFilter.Enabled := not Value;
@@ -1328,6 +1519,7 @@ end;
 destructor TFrmCadastroBase.Destroy;
 begin
   IDs.Free;
+  ListDetails.Free;
   inherited Destroy;
 end;
 

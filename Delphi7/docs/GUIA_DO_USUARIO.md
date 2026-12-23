@@ -31,6 +31,12 @@ por código, não por arquivos `.dfm`; consulte o
 [guia do desenvolvedor](GUIA_DO_DESENVOLVEDOR.md) para saber como editar as
 telas no Delphi.
 
+Nas telas de cadastro, a lista lateral mostra cada registro em duas linhas:
+identificação em destaque, número do registro ao lado e informações de apoio,
+como situação, data, veículo ou valor. O cabeçalho informa quantos resultados
+foram encontrados; quando a busca ou os filtros não retornam itens, a lista
+orienta a revisar os critérios.
+
 ## Regras importantes
 
 - Uma viagem precisa de veículo e motorista.
