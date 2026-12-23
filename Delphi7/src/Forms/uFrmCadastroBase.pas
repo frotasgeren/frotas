@@ -347,8 +347,6 @@ begin
     C := Edit;
     H := 64;
   end;
-  C.Font.Name := 'Tahoma';
-  C.Font.Size := 9;
   C.Anchors := [akLeft, akTop, akRight];
 end;
 
@@ -716,7 +714,7 @@ begin
   PendingPhoto := VehiclePhotoPath(ID);
   PhotoChanged := False;
   if PhotoPreview = nil then Exit;
-  PhotoPreview.Picture.Clear;
+  PhotoPreview.Picture.Graphic := nil;
   if PendingPhoto = '' then Exit;
   try
     PhotoPreview.Picture.LoadFromFile(PendingPhoto);
@@ -775,7 +773,7 @@ procedure TFrmCadastroBase.RemoveVehiclePhoto(Sender: TObject);
 begin
   PendingPhoto := '';
   PhotoChanged := True;
-  if PhotoPreview <> nil then PhotoPreview.Picture.Clear;
+  if PhotoPreview <> nil then PhotoPreview.Picture.Graphic := nil;
 end;
 
 procedure TFrmCadastroBase.DeleteVehiclePhoto(const ID: string);
@@ -1208,7 +1206,7 @@ begin
   begin
     PendingPhoto := '';
     PhotoChanged := False;
-    if PhotoPreview <> nil then PhotoPreview.Picture.Clear;
+    if PhotoPreview <> nil then PhotoPreview.Picture.Graphic := nil;
   end;
 end;
 
