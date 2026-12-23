@@ -23,7 +23,7 @@ ser confirmada no Windows.
 | `src/uUIUtils.pas` | Controles e utilitários de interface/impressão |
 | `imagens/` | Brasão, marcas em PNG dos impressos e bitmaps usados pelo menu |
 | `src/Forms/uFrmMenu.pas` | Login após autenticação, navegação e despacho das telas |
-| `src/Forms/uFrmCadastroBase.pas` | Comportamento dos cadastros, lista lateral e controles |
+| `src/Forms/uFrmCadastroBase.pas` | Cadastros, lista lateral, criação de controles e gravação dos campos |
 | `src/Forms/uFrmPainel.pas` | Disponibilidade da frota e painel de manutenção |
 | `src/Forms/uFrmRelatorio.pas` | Relatórios HTML |
 | `src/Forms/uFrmImportacoes.pas` | Importação de CSV |

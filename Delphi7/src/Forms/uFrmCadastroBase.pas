@@ -28,6 +28,9 @@ type
     procedure Build; virtual;
   private
     procedure CreateEditors;
+    procedure CreateFieldEditor(F: TField; Y, EditorWidth,
+      ControlWidth: Integer; var C: TWinControl; var H: Integer);
+    function IsComboField(const FieldName: string): Boolean;
     procedure AddOptions(C: TComboBox; const FieldName: string);
     procedure AddTableOptions(C: TComboBox; TableIndex: Integer; const FieldName: string);
     procedure RefreshList;
@@ -38,6 +41,7 @@ type
     procedure LoadRecord;
     procedure ClearEditors;
     procedure SetEditing(Value: Boolean);
+    procedure SaveEditorValue(F: TField; C: TWinControl);
     procedure NewRecord(Sender: TObject);
     procedure SaveRecord(Sender: TObject);
     procedure CancelRecord(Sender: TObject);
@@ -262,16 +266,77 @@ begin
   end;
 end;
 
+function TFrmCadastroBase.IsComboField(const FieldName: string): Boolean;
+begin
+  Result := (FieldName = 'Veiculo') or (FieldName = 'Motorista') or
+    (FieldName = 'Oficina') or (FieldName = 'Posto') or
+    (FieldName = 'Servico') or (FieldName = 'Causa') or
+    ((FieldName = 'Login') and (Tab = 10)) or
+    ((FieldName = 'Tabela') and (Tab = 10)) or
+    ((FieldName = 'NumeroViagem') and (Tab = 7)) or
+    (FieldName = 'Curso') or (FieldName = 'Nivel') or
+    (FieldName = 'Bloqueado') or
+    ((FieldName = 'Categoria') and (Tab = 6)) or
+    ((FieldName = 'Tipo') and (Tab in [0, 8])) or
+    (FieldName = 'IPVA') or (FieldName = 'Seguro') or
+    (FieldName = 'KitGas') or (FieldName = 'NoPrazo') or
+    ((FieldName = 'Status') and (Tab in [0, 6])) or
+    (FieldName = 'Combustivel');
+end;
+
+procedure TFrmCadastroBase.CreateFieldEditor(F: TField; Y, EditorWidth,
+  ControlWidth: Integer; var C: TWinControl; var H: Integer);
+var
+  Combo: TComboBox;
+  Picker: TDateTimePicker;
+  Memo: TMemo;
+  Edit: TEdit;
+begin
+  if F.DataType in [ftDate, ftDateTime] then
+  begin
+    Picker := TDateTimePicker.Create(Self);
+    Picker.Parent := FieldPanel;
+    Picker.ShowCheckbox := True;
+    Picker.Checked := False;
+    Picker.SetBounds(190, Y, 185, 24);
+    C := Picker;
+    H := 36;
+  end
+  else if IsComboField(F.FieldName) then
+  begin
+    Combo := TComboBox.Create(Self);
+    Combo.Parent := FieldPanel;
+    Combo.SetBounds(190, Y, ControlWidth, 24);
+    AddOptions(Combo, F.FieldName);
+    C := Combo;
+    H := 36;
+  end
+  else if (F.FieldName = 'Motivo') or (F.FieldName = 'Observacoes') then
+  begin
+    Memo := TMemo.Create(Self);
+    Memo.Parent := FieldPanel;
+    Memo.ScrollBars := ssVertical;
+    Memo.SetBounds(190, Y, EditorWidth, 58);
+    C := Memo;
+    H := 68;
+  end
+  else
+  begin
+    Edit := TEdit.Create(Self);
+    Edit.Parent := FieldPanel;
+    Edit.SetBounds(190, Y, ControlWidth, 24);
+    if F is TStringField then Edit.MaxLength := TStringField(F).Size;
+    C := Edit;
+    H := 36;
+  end;
+end;
+
 procedure TFrmCadastroBase.CreateEditors;
 var
   I, Y, H, EditorWidth, ControlWidth: Integer;
   F: TField;
   L: TLabel;
   C: TWinControl;
-  Combo: TComboBox;
-  Picker: TDateTimePicker;
-  Memo: TMemo;
-  Edit: TEdit;
 begin
   EditorWidth := ClientWidth - RecordList.Parent.Width - 205;
   if EditorWidth < 220 then EditorWidth := 220;
@@ -287,58 +352,9 @@ begin
     L.Parent := FieldPanel;
     L.Caption := RotuloCampo(Tab, F.FieldName);
     L.SetBounds(8, Y+4, 178, 18);
-    if (F.DataType = ftDate) or (F.DataType = ftDateTime) then
-    begin
-      Picker := TDateTimePicker.Create(Self);
-      Picker.Parent := FieldPanel;
-      Picker.ShowCheckbox := True;
-      Picker.Checked := False;
-      Picker.SetBounds(190, Y, 185, 24);
-      C := Picker;
-      H := 36;
-    end
-    else if (F.FieldName = 'Veiculo') or (F.FieldName = 'Motorista') or
-      (F.FieldName = 'Oficina') or (F.FieldName = 'Posto') or
-      (F.FieldName = 'Servico') or (F.FieldName = 'Causa') or
-      ((F.FieldName = 'Login') and (Tab = 10)) or
-      ((F.FieldName = 'Tabela') and (Tab = 10)) or
-      ((F.FieldName = 'NumeroViagem') and (Tab = 7)) or
-      (F.FieldName = 'Curso') or (F.FieldName = 'Nivel') or
-      (F.FieldName = 'Bloqueado') or
-      ((F.FieldName = 'Categoria') and (Tab = 6)) or
-      ((F.FieldName = 'Tipo') and (Tab in [0, 8])) or
-      (F.FieldName = 'IPVA') or (F.FieldName = 'Seguro') or
-      (F.FieldName = 'KitGas') or (F.FieldName = 'NoPrazo') or
-      ((F.FieldName = 'Status') and (Tab in [0, 6])) or
-      (F.FieldName = 'Combustivel') then
-    begin
-      Combo := TComboBox.Create(Self);
-      Combo.Parent := FieldPanel;
-      Combo.SetBounds(190, Y, ControlWidth, 24);
-      AddOptions(Combo, F.FieldName);
-      C := Combo;
-      H := 36;
-    end
-    else if (F.FieldName = 'Motivo') or (F.FieldName = 'Observacoes') then
-    begin
-      Memo := TMemo.Create(Self);
-      Memo.Parent := FieldPanel;
-      Memo.ScrollBars := ssVertical;
-      Memo.SetBounds(190, Y, EditorWidth, 58);
-      C := Memo;
-      H := 68;
-    end
-    else
-    begin
-      Edit := TEdit.Create(Self);
-      Edit.Parent := FieldPanel;
-      Edit.SetBounds(190, Y, ControlWidth, 24);
-      if F is TStringField then Edit.MaxLength := TStringField(F).Size;
-      C := Edit;
-      H := 36;
-    end;
+    CreateFieldEditor(F, Y, EditorWidth, ControlWidth, C, H);
     Editors[I] := C;
-    Y := Y + H;
+    Inc(Y, H);
   end;
 end;
 
@@ -933,6 +949,53 @@ begin
   if BPrintTable <> nil then BPrintTable.Enabled := not Value;
 end;
 
+procedure TFrmCadastroBase.SaveEditorValue(F: TField; C: TWinControl);
+var
+  S: string;
+  X: Double;
+  N: Integer;
+begin
+  if C is TDateTimePicker then
+  begin
+    if TDateTimePicker(C).Checked then
+      F.AsDateTime := TDateTimePicker(C).Date
+    else
+      F.Clear;
+  end
+  else if C is TComboBox then
+  begin
+    S := TComboBox(C).Text;
+    if S = '' then F.Clear else F.AsString := S;
+  end
+  else if C is TMemo then
+  begin
+    S := TMemo(C).Lines.Text;
+    if S = '' then F.Clear else F.AsString := S;
+  end
+  else if C is TEdit then
+  begin
+    S := Trim(TEdit(C).Text);
+    if S = '' then
+      F.Clear
+    else if F.DataType in [ftSmallint, ftInteger, ftWord] then
+    begin
+      if not TryStrToInt(S, N) then
+        raise Exception.Create('Valor inteiro inv' + #225 + 'lido em ' +
+          F.FieldName + ': ' + S);
+      F.AsInteger := N;
+    end
+    else if F.DataType in [ftFloat, ftCurrency, ftBCD] then
+    begin
+      if not TryStrToFloat(S, X) then
+        raise Exception.Create('Valor num' + #233 + 'rico inv' + #225 +
+          'lido em ' + F.FieldName + ': ' + S);
+      F.AsFloat := X;
+    end
+    else
+      F.AsString := S;
+  end;
+end;
+
 procedure TFrmCadastroBase.NewRecord(Sender: TObject);
 begin
   IsNew := True;
@@ -947,8 +1010,6 @@ var
   F: TField;
   C: TWinControl;
   S: string;
-  X: Double;
-  N: Integer;
   SavedID: string;
 begin
   SavedID := CurrentID;
@@ -969,39 +1030,7 @@ begin
       if C = nil then Continue;
       F := T[Tab].Fields[I];
       if not CanWriteField(F.FieldName) then Continue;
-      if C is TDateTimePicker then
-      begin
-        if TDateTimePicker(C).Checked then F.AsDateTime := TDateTimePicker(C).Date
-        else F.Clear;
-      end
-      else if C is TComboBox then
-      begin
-        S := TComboBox(C).Text;
-        if S = '' then F.Clear else F.AsString := S;
-      end
-      else if C is TMemo then
-      begin
-        S := TMemo(C).Lines.Text;
-        if S = '' then F.Clear else F.AsString := S;
-      end
-      else if C is TEdit then
-      begin
-        S := Trim(TEdit(C).Text);
-        if S = '' then F.Clear
-        else if F.DataType in [ftSmallint, ftInteger, ftWord] then
-        begin
-          if not TryStrToInt(S, N) then
-            raise Exception.Create('Valor inteiro inv' + #225 + 'lido em ' + F.FieldName + ': ' + S);
-          F.AsInteger := N;
-        end
-        else if F.DataType in [ftFloat, ftCurrency, ftBCD] then
-        begin
-          if not TryStrToFloat(S, X) then
-            raise Exception.Create('Valor num' + #233 + 'rico inv' + #225 + 'lido em ' + F.FieldName + ': ' + S);
-          F.AsFloat := X;
-        end
-        else F.AsString := S;
-      end;
+      SaveEditorValue(F, C);
     end;
     if Tab = 9 then
     begin
