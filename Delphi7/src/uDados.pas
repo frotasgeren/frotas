@@ -102,7 +102,7 @@ begin
       Encontrado := FindNext(Busca);
     until Encontrado <> 0;
   finally
-    FindClose(Busca);
+    SysUtils.FindClose(Busca);
   end;
 end;
 
