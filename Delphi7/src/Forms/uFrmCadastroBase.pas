@@ -1,0 +1,1083 @@
+unit uFrmCadastroBase;
+interface
+uses Windows, SysUtils, DateUtils, Classes, Controls, Forms, Dialogs, StdCtrls,
+  ExtCtrls, ComCtrls, Variants, DB, ADODB, ShellAPI, uDados, uUIUtils,
+  uFleetMetrics;
+type
+  TEditorArray = array of TWinControl;
+  TFrmCadastroBase = class(TForm)
+  protected
+    Tab: Integer;
+    Perm: string;
+    SearchBox: TEdit;
+    RecordList: TListBox;
+    FieldPanel: TScrollBox;
+    PasswordEdit: TEdit;
+    IDs: TStringList;
+    Editors: TEditorArray;
+    IsNew: Boolean;
+    CurrentID: string;
+    PreviousVehicle: string;
+    BNew, BSave, BCancel, BDelete: TButton;
+    procedure Build; virtual;
+  private
+    procedure CreateEditors;
+    procedure AddOptions(C: TComboBox; const FieldName: string);
+    procedure AddTableOptions(C: TComboBox; TableIndex: Integer; const FieldName: string);
+    procedure RefreshList;
+    procedure SearchChanged(Sender: TObject);
+    procedure SelectRecord(Sender: TObject);
+    procedure LoadRecord;
+    procedure ClearEditors;
+    procedure SetEditing(Value: Boolean);
+    procedure NewRecord(Sender: TObject);
+    procedure SaveRecord(Sender: TObject);
+    procedure CancelRecord(Sender: TObject);
+    procedure DeleteRecord(Sender: TObject);
+    procedure PrintTable(Sender: TObject);
+    function CanWriteField(const FieldName: string): Boolean;
+    function InPeriod(D: TDataSet): Boolean;
+    function RecordTitle(D: TDataSet): string;
+    procedure Filtrar(Sender: TObject);
+    procedure PorCurso(Sender: TObject);
+    procedure Autorizacao(Sender: TObject);
+    procedure Validar(D: TDataSet);
+    procedure Gravou(D: TDataSet);
+    procedure Apagou(D: TDataSet);
+  public
+    destructor Destroy; override;
+  end;
+  TFrmCadastroClass = class of TFrmCadastroBase;
+
+procedure AbrirTabela(AFormClass: TFrmCadastroClass; ATab: Integer);
+
+implementation
+var
+  DIni, DFim: TDateTime;
+  PeriodoAtivo: Boolean;
+  Curso: string;
+
+function EhEdicao(const S: string): Boolean;
+begin
+  Result := TextoIgual(S, 'Edi' + #231 + #227 + 'o');
+end;
+
+function RotuloCampo(ATab: Integer; const Campo: string): string;
+begin
+  Result := Campo;
+  if Campo = 'KmL' then Result := 'Consumo m' + #233 + 'dio autom' + #225 + 'tico (km/l)'
+  else if Campo = 'KmAtual' then Result := 'Od' + #244 + 'metro atual (km)'
+  else if Campo = 'TrocaOleoKm' then Result := 'Intervalo de troca do ' + #243 + 'leo (km)'
+  else if Campo = 'UltOleoKm' then Result := 'Km da ' + #250 + 'ltima troca do ' + #243 + 'leo'
+  else if Campo = 'TrocaPneuKm' then Result := 'Intervalo de troca dos pneus (km)'
+  else if Campo = 'UltPneuKm' then Result := 'Km da ' + #250 + 'ltima troca dos pneus'
+  else if Campo = 'Veiculo' then Result := 'Ve' + #237 + 'culo / placa'
+  else if Campo = 'Motorista' then Result := 'Motorista'
+  else if Campo = 'Oficina' then Result := 'Oficina'
+  else if Campo = 'Posto' then Result := 'Posto de abastecimento'
+  else if Campo = 'Servico' then Result := 'Servi' + #231 + 'o de manuten' + #231 + #227 + 'o'
+  else if Campo = 'Causa' then Result := 'Causa do defeito'
+  else if Campo = 'Inicio' then Result := 'Data de in' + #237 + 'cio'
+  else if Campo = 'Termino' then Result := 'Data prevista de retorno'
+  else if Campo = 'Saida' then Result := 'Hora de sa' + #237 + 'da (HH:MM)'
+  else if Campo = 'Retorno' then Result := 'Hora de retorno (HH:MM)'
+  else if Campo = 'KmIni' then Result := 'Od' + #244 + 'metro na sa' + #237 + 'da (km)'
+  else if Campo = 'KmFim' then Result := 'Od' + #244 + 'metro no retorno (km)'
+  else if Campo = 'Categoria' then Result := 'Categoria da viagem'
+  else if Campo = 'Motivo' then Result := 'Finalidade / motivo'
+  else if Campo = 'Ocupantes' then Result := 'Quantidade de ocupantes'
+  else if Campo = 'AutDAP' then Result := 'Autoriza' + #231 + #227 + 'o DAP'
+  else if Campo = 'AutSTO' then Result := 'Autoriza' + #231 + #227 + 'o do setor de oficina'
+  else if Campo = 'Vigilante' then Result := 'Vigilante'
+  else if Campo = 'Bloqueado' then Result := 'Usu' + #225 + 'rio bloqueado (S/N)'
+  else if Campo = 'Hash' then Result := 'Senha';
+  if (ATab = 6) and (Campo = 'Numero') then Result := 'Numero da viagem';
+  if (ATab = 0) and (Campo = 'KmL') then
+    Result := 'Consumo m' + #233 + 'dio autom' + #225 + 'tico (' +
+      #250 + 'ltimas 5 viagens, km/l)';
+end;
+
+function Permissao(I: Integer): string;
+begin
+  Result := Nivel;
+  if T[10].Locate('Login;Tabela', VarArrayOf([Usuario, Nomes[I]]), [loCaseInsensitive]) then
+    Result := T[10].FieldByName('Nivel').AsString;
+  if (I >= 9) and (Nivel <> 'Administrador') then Result := 'Nenhum';
+  if Nivel = 'Vigilante' then
+    if I = 6 then Result := 'Vigilante' else Result := 'Nenhum';
+end;
+
+procedure AddItem(C: TComboBox; const S: string);
+begin
+  if C.Items.IndexOf(S) < 0 then C.Items.Add(S);
+end;
+
+procedure TFrmCadastroBase.AddTableOptions(C: TComboBox; TableIndex: Integer;
+  const FieldName: string);
+var
+  D: TADODataSet;
+begin
+  D := Copia(TableIndex);
+  try
+    D.First;
+    while not D.Eof do
+    begin
+      AddItem(C, D.FieldByName(FieldName).AsString);
+      D.Next;
+    end;
+  finally
+    D.Free;
+  end;
+end;
+
+procedure TFrmCadastroBase.AddOptions(C: TComboBox; const FieldName: string);
+var
+  I: Integer;
+begin
+  C.Style := csDropDownList;
+  C.Items.Add('');
+  if FieldName = 'Veiculo' then AddTableOptions(C, 0, 'Placa')
+  else if FieldName = 'Motorista' then AddTableOptions(C, 1, 'Nome')
+  else if FieldName = 'Oficina' then AddTableOptions(C, 2, 'Nome')
+  else if FieldName = 'Posto' then AddTableOptions(C, 3, 'Nome')
+  else if FieldName = 'Servico' then AddTableOptions(C, 4, 'Nome')
+  else if FieldName = 'Causa' then AddTableOptions(C, 5, 'Nome')
+  else if (FieldName = 'Login') and (Tab = 10) then AddTableOptions(C, 9, 'Login')
+  else if (FieldName = 'Tabela') and (Tab = 10) then
+    for I := 0 to NT-1 do C.Items.Add(Nomes[I])
+  else if (FieldName = 'Curso') and (Tab = 6) then
+  begin
+    C.Items.Add('Inform' + #225 + 'tica');
+    C.Items.Add('Alimentos');
+    C.Items.Add('Zootecnia');
+    C.Items.Add('Agro');
+  end
+  else if (FieldName = 'Categoria') and (Tab = 6) then
+  begin
+    C.Items.Add('Assist' + #234 + 'ncia ao Aluno');
+    C.Items.Add('Viagem T' + #233 + 'cnica');
+    C.Items.Add('Refeit' + #233 + 'rio');
+    C.Items.Add('EJA');
+    C.Items.Add('Extens' + #227 + 'o');
+    C.Items.Add('Gabinete');
+    C.Items.Add('Jogos Estudantis');
+    C.Items.Add('Servi' + #231 + 'o de Apoio');
+    C.Items.Add('Outros');
+  end
+  else if (FieldName = 'Tipo') and (Tab = 8) then
+  begin
+    C.Items.Add('Preventiva');
+    C.Items.Add('Corretiva');
+  end
+  else if FieldName = 'Nivel' then
+  begin
+    C.Items.Add('Visualiza' + #231 + #227 + 'o');
+    C.Items.Add('Edi' + #231 + #227 + 'o');
+    C.Items.Add('Administrador');
+    C.Items.Add('Vigilante');
+    C.Items.Add('Nenhum');
+  end
+  else if (FieldName = 'Status') and (Tab = 6) then
+  begin
+    C.Items.Add('Pendente');
+    C.Items.Add('Reservada');
+    C.Items.Add('Atendida');
+    C.Items.Add('Cancelada');
+  end
+  else if (FieldName = 'Status') and (Tab = 0) then
+  begin
+    C.Items.Add('Dispon' + #237 + 'vel');
+    C.Items.Add('Reservado');
+    C.Items.Add('Em viagem');
+    C.Items.Add('Em manuten' + #231 + #227 + 'o');
+  end
+  else if FieldName = 'Bloqueado' then
+  begin
+    C.Items.Add('N');
+    C.Items.Add('S');
+  end
+  else if FieldName = 'Combustivel' then
+  begin
+    C.Items.Add('Diesel');
+    C.Items.Add('Gasolina');
+    C.Items.Add('Etanol');
+    C.Items.Add('GNV');
+    C.Items.Add('Flex');
+  end;
+end;
+
+procedure TFrmCadastroBase.CreateEditors;
+var
+  I, Y, H: Integer;
+  F: TField;
+  L: TLabel;
+  C: TWinControl;
+  Combo: TComboBox;
+  Picker: TDateTimePicker;
+  Memo: TMemo;
+  Edit: TEdit;
+begin
+  SetLength(Editors, T[Tab].FieldCount);
+  Y := 8;
+  for I := 0 to T[Tab].FieldCount-1 do
+  begin
+    F := T[Tab].Fields[I];
+    if (F.FieldName = 'ID') or (F.FieldName = 'Hash') then Continue;
+    L := TLabel.Create(Self);
+    L.Parent := FieldPanel;
+    L.Caption := RotuloCampo(Tab, F.FieldName);
+    L.SetBounds(8, Y+4, 178, 18);
+    C := nil;
+    if (F.DataType = ftDate) or (F.DataType = ftDateTime) then
+    begin
+      Picker := TDateTimePicker.Create(Self);
+      Picker.Parent := FieldPanel;
+      Picker.ShowCheckbox := True;
+      Picker.Checked := False;
+      Picker.SetBounds(190, Y, 185, 24);
+      C := Picker;
+      H := 36;
+    end
+    else if (F.FieldName = 'Veiculo') or (F.FieldName = 'Motorista') or
+      (F.FieldName = 'Oficina') or (F.FieldName = 'Posto') or
+      (F.FieldName = 'Servico') or (F.FieldName = 'Causa') or
+      ((F.FieldName = 'Login') and (Tab = 10)) or
+      ((F.FieldName = 'Tabela') and (Tab = 10)) or
+      (F.FieldName = 'Curso') or (F.FieldName = 'Nivel') or
+      (F.FieldName = 'Bloqueado') or
+      ((F.FieldName = 'Categoria') and (Tab = 6)) or
+      ((F.FieldName = 'Tipo') and (Tab = 8)) or
+      ((F.FieldName = 'Status') and (Tab in [0, 6])) or
+      (F.FieldName = 'Combustivel') then
+    begin
+      Combo := TComboBox.Create(Self);
+      Combo.Parent := FieldPanel;
+      Combo.SetBounds(190, Y, 330, 24);
+      AddOptions(Combo, F.FieldName);
+      C := Combo;
+      H := 36;
+    end
+    else if F.FieldName = 'Motivo' then
+    begin
+      Memo := TMemo.Create(Self);
+      Memo.Parent := FieldPanel;
+      Memo.ScrollBars := ssVertical;
+      Memo.SetBounds(190, Y, 600, 58);
+      C := Memo;
+      H := 68;
+    end
+    else
+    begin
+      Edit := TEdit.Create(Self);
+      Edit.Parent := FieldPanel;
+      Edit.SetBounds(190, Y, 330, 24);
+      if F is TStringField then Edit.MaxLength := TStringField(F).Size;
+      C := Edit;
+      H := 36;
+    end;
+    Editors[I] := C;
+    Y := Y + H;
+  end;
+end;
+
+procedure TFrmCadastroBase.Build;
+var
+  HeaderPanel, TopPanel, LeftPanel, BottomPanel: TPanel;
+  L, SubTitle: TLabel;
+begin
+  Caption := Nomes[Tab];
+  Position := poScreenCenter;
+  BorderStyle := bsSizeable;
+  ClientWidth := 1050;
+  ClientHeight := 680;
+  Color := clBtnFace;
+  Font.Name := 'Tahoma';
+  IDs := TStringList.Create;
+
+  HeaderPanel := TPanel.Create(Self);
+  HeaderPanel.Parent := Self;
+  HeaderPanel.Align := alTop;
+  HeaderPanel.Height := 72;
+  HeaderPanel.BevelOuter := bvNone;
+  HeaderPanel.Color := clNavy;
+  L := TLabel.Create(Self);
+  L.Parent := HeaderPanel;
+  L.Caption := Nomes[Tab];
+  L.Font.Name := 'Tahoma';
+  L.Font.Size := 18;
+  L.Font.Style := [fsBold];
+  L.Font.Color := clWhite;
+  L.SetBounds(18, 12, 700, 28);
+  SubTitle := TLabel.Create(Self);
+  SubTitle.Parent := HeaderPanel;
+  SubTitle.Caption := 'Pesquise um registro, selecione-o para consultar ou use Novo para cadastrar.';
+  SubTitle.Font.Name := 'Tahoma';
+  SubTitle.Font.Color := clWhite;
+  SubTitle.SetBounds(20, 45, 850, 18);
+
+  TopPanel := TPanel.Create(Self);
+  TopPanel.Parent := Self;
+  TopPanel.Align := alTop;
+  TopPanel.Height := 48;
+  TopPanel.BevelOuter := bvNone;
+  TopPanel.Color := clBtnFace;
+  L := TLabel.Create(Self);
+  L.Parent := TopPanel;
+  L.Caption := 'Buscar registros';
+  L.Font.Style := [fsBold];
+  L.SetBounds(12, 15, 105, 18);
+  SearchBox := TEdit.Create(Self);
+  SearchBox.Parent := TopPanel;
+  SearchBox.SetBounds(120, 10, 290, 26);
+  SearchBox.OnChange := SearchChanged;
+  if Tab in [6, 7, 8] then
+  begin
+    Botao(Self, TopPanel, 'Filtrar per' + #237 + 'odo', 420, 8, 125, 32, Filtrar);
+    if Tab = 6 then Botao(Self, TopPanel, 'Filtrar por curso', 552, 8, 130, 32, PorCurso);
+  end;
+
+  LeftPanel := TPanel.Create(Self);
+  LeftPanel.Parent := Self;
+  LeftPanel.Align := alLeft;
+  LeftPanel.Width := 305;
+  LeftPanel.BevelOuter := bvNone;
+  LeftPanel.Color := clWhite;
+  L := TLabel.Create(Self);
+  L.Parent := LeftPanel;
+  L.Align := alTop;
+  L.Caption := '  Registros encontrados';
+  L.Font.Style := [fsBold];
+  L.Font.Color := clNavy;
+  L.Height := 34;
+  RecordList := TListBox.Create(Self);
+  RecordList.Parent := LeftPanel;
+  RecordList.Align := alClient;
+  RecordList.Font.Name := 'Tahoma';
+  RecordList.OnClick := SelectRecord;
+
+  FieldPanel := TScrollBox.Create(Self);
+  FieldPanel.Parent := Self;
+  FieldPanel.Align := alClient;
+  FieldPanel.Color := clWhite;
+  FieldPanel.VertScrollBar.Tracking := True;
+  CreateEditors;
+
+  BottomPanel := TPanel.Create(Self);
+  BottomPanel.Parent := Self;
+  BottomPanel.Align := alBottom;
+  BottomPanel.Height := 56;
+  BottomPanel.BevelOuter := bvNone;
+  BottomPanel.Color := clBtnFace;
+  BNew := Botao(Self, BottomPanel, 'Novo', 8, 9, 78, 30, NewRecord);
+  BSave := Botao(Self, BottomPanel, 'Salvar', 90, 9, 78, 30, SaveRecord);
+  BCancel := Botao(Self, BottomPanel, 'Cancelar', 172, 9, 82, 30, CancelRecord);
+  BDelete := Botao(Self, BottomPanel, 'Excluir', 258, 9, 78, 30, DeleteRecord);
+  if Tab in [6, 7, 8] then
+    Botao(Self, BottomPanel, 'Imprimir tabela', 340, 9, 112, 30, PrintTable);
+  if Tab = 6 then
+  begin
+    Botao(Self, BottomPanel, 'Imprimir autoriza' + #231 + #227 + 'o', 456, 9, 142, 30, Autorizacao);
+    with Botao(Self, BottomPanel, 'Formulario em branco', 604, 9, 150, 30, Autorizacao) do Tag := 1;
+  end;
+  if Tab = 9 then
+  begin
+    L := TLabel.Create(Self);
+    L.Parent := BottomPanel;
+    L.Caption := 'Nova senha:';
+    L.SetBounds(710, 16, 75, 18);
+    PasswordEdit := TEdit.Create(Self);
+    PasswordEdit.Parent := BottomPanel;
+    PasswordEdit.PasswordChar := '*';
+    PasswordEdit.SetBounds(785, 12, 150, 24);
+  end;
+
+  T[Tab].BeforePost := Validar;
+  T[Tab].AfterPost := Gravou;
+  T[Tab].AfterDelete := Apagou;
+  SetEditing(False);
+  RefreshList;
+end;
+
+procedure TFrmCadastroBase.RefreshList;
+var
+  I: Integer;
+  D: TDataSet;
+  S, CurrentSearch: string;
+begin
+  CurrentSearch := UpperCase(Trim(SearchBox.Text));
+  RecordList.Items.BeginUpdate;
+  IDs.Clear;
+  RecordList.Items.Clear;
+  D := T[Tab];
+  D.DisableControls;
+  try
+    D.First;
+    while not D.Eof do
+    begin
+      S := '';
+      for I := 0 to D.FieldCount-1 do
+        if (D.Fields[I].FieldName <> 'Hash') then
+          S := S + ' ' + D.Fields[I].AsString;
+      if InPeriod(D) and ((CurrentSearch = '') or
+        (Pos(CurrentSearch, UpperCase(S)) > 0)) then
+      begin
+        IDs.Add(D.FieldByName('ID').AsString);
+        RecordList.Items.Add(D.FieldByName('ID').AsString + ' - ' + RecordTitle(D));
+      end;
+      D.Next;
+    end;
+  finally
+    D.EnableControls;
+    RecordList.Items.EndUpdate;
+  end;
+  if IDs.Count > 0 then
+  begin
+    RecordList.ItemIndex := 0;
+    SelectRecord(nil);
+  end
+  else
+  begin
+    CurrentID := '';
+    ClearEditors;
+  end;
+end;
+
+function TFrmCadastroBase.InPeriod(D: TDataSet): Boolean;
+var
+  F: TField;
+begin
+  Result := True;
+  if PeriodoAtivo and (Tab in [6, 7, 8]) then
+  begin
+    if Tab = 6 then F := D.FieldByName('Inicio')
+    else if Tab = 7 then F := D.FieldByName('Data')
+    else F := D.FieldByName('Entrada');
+    Result := not F.IsNull and (F.AsDateTime >= DIni) and (F.AsDateTime <= DFim);
+  end;
+  if Result and (Tab = 6) and (Curso <> '') then
+    Result := TextoIgual(D.FieldByName('Curso').AsString, Curso);
+end;
+
+function TFrmCadastroBase.RecordTitle(D: TDataSet): string;
+var
+  F: TField;
+begin
+  Result := '';
+  F := D.FindField('Placa');
+  if F = nil then F := D.FindField('Numero');
+  if F = nil then F := D.FindField('Nome');
+  if F = nil then F := D.FindField('Inicio');
+  if F = nil then F := D.FindField('Data');
+  if F = nil then F := D.Fields[1];
+  Result := F.AsString;
+  if D.FindField('Modelo') <> nil then
+    Result := Result + ' ' + D.FieldByName('Modelo').AsString;
+  if D.FindField('Veiculo') <> nil then
+    Result := Result + ' - ' + D.FieldByName('Veiculo').AsString;
+end;
+
+procedure TFrmCadastroBase.SearchChanged(Sender: TObject);
+begin
+  if not IsNew then RefreshList;
+end;
+
+procedure TFrmCadastroBase.SelectRecord(Sender: TObject);
+begin
+  if (RecordList.ItemIndex < 0) or (RecordList.ItemIndex >= IDs.Count) then Exit;
+  CurrentID := IDs[RecordList.ItemIndex];
+  LoadRecord;
+end;
+
+procedure TFrmCadastroBase.LoadRecord;
+var
+  I: Integer;
+  F: TField;
+  V: string;
+  C: TWinControl;
+  Combo: TComboBox;
+  Picker: TDateTimePicker;
+begin
+  if not T[Tab].Locate('ID', StrToInt(CurrentID), []) then Exit;
+  for I := 0 to T[Tab].FieldCount-1 do
+  begin
+    C := Editors[I];
+    if C = nil then Continue;
+    F := T[Tab].Fields[I];
+    if C is TDateTimePicker then
+    begin
+      Picker := TDateTimePicker(C);
+      Picker.Checked := not F.IsNull;
+      if not F.IsNull then Picker.Date := F.AsDateTime;
+    end
+    else if C is TComboBox then
+    begin
+      Combo := TComboBox(C);
+      V := F.AsString;
+      if (V <> '') and (Combo.Items.IndexOf(V) < 0) then Combo.Items.Add(V);
+      Combo.ItemIndex := Combo.Items.IndexOf(V);
+    end
+    else if C is TMemo then
+      TMemo(C).Lines.Text := F.AsString
+    else if C is TEdit then
+      TEdit(C).Text := F.AsString;
+  end;
+  if PasswordEdit <> nil then PasswordEdit.Clear;
+  IsNew := False;
+  SetEditing(False);
+end;
+
+procedure TFrmCadastroBase.ClearEditors;
+var
+  I: Integer;
+  C: TWinControl;
+begin
+  for I := 0 to High(Editors) do
+  begin
+    C := Editors[I];
+    if C = nil then Continue;
+    if C is TDateTimePicker then TDateTimePicker(C).Checked := False
+    else if C is TComboBox then TComboBox(C).ItemIndex := 0
+    else if C is TMemo then TMemo(C).Clear
+    else if C is TEdit then TEdit(C).Clear;
+  end;
+  if PasswordEdit <> nil then PasswordEdit.Clear;
+end;
+
+function TFrmCadastroBase.CanWriteField(const FieldName: string): Boolean;
+begin
+  Result := (Perm = 'Administrador') or EhEdicao(Perm);
+  if (Tab = 0) and (FieldName = 'KmL') then Result := False;
+  if Perm = 'Vigilante' then
+    Result := (Tab = 6) and
+      (Pos(',' + FieldName + ',', ',Saida,Retorno,KmIni,KmFim,Vigilante,') > 0);
+end;
+
+procedure TFrmCadastroBase.SetEditing(Value: Boolean);
+var
+  I: Integer;
+  C: TWinControl;
+  Writable: Boolean;
+begin
+  for I := 0 to High(Editors) do
+  begin
+    C := Editors[I];
+    if C = nil then Continue;
+    Writable := Value and CanWriteField(T[Tab].Fields[I].FieldName);
+    if C is TEdit then
+    begin
+      TEdit(C).ReadOnly := not Writable;
+      C.Enabled := True;
+    end
+    else
+      C.Enabled := Writable;
+  end;
+  if PasswordEdit <> nil then
+    PasswordEdit.Enabled := Value and (Perm = 'Administrador');
+  BNew.Enabled := (Perm = 'Administrador') or EhEdicao(Perm);
+  if Perm = 'Vigilante' then BNew.Enabled := False;
+  BSave.Enabled := Value and ((Perm = 'Administrador') or EhEdicao(Perm) or
+    (Perm = 'Vigilante'));
+  BCancel.Enabled := Value;
+  BDelete.Enabled := not Value and ((Perm = 'Administrador') or EhEdicao(Perm));
+  if Tab = 11 then
+  begin
+    BNew.Enabled := False;
+    BSave.Enabled := False;
+    BDelete.Enabled := False;
+  end;
+  SearchBox.Enabled := not Value;
+  RecordList.Enabled := not Value;
+end;
+
+procedure TFrmCadastroBase.NewRecord(Sender: TObject);
+begin
+  IsNew := True;
+  CurrentID := '';
+  ClearEditors;
+  SetEditing(True);
+end;
+
+procedure TFrmCadastroBase.SaveRecord(Sender: TObject);
+var
+  I: Integer;
+  F: TField;
+  C: TWinControl;
+  S: string;
+  X: Double;
+  N: Integer;
+  SavedID: string;
+begin
+  SavedID := CurrentID;
+  PreviousVehicle := '';
+  try
+    if IsNew then T[Tab].Append
+    else
+    begin
+      if not T[Tab].Locate('ID', StrToInt(CurrentID), []) then
+        raise Exception.Create('O registro selecionado nao foi encontrado.');
+      if Tab in [6, 7] then
+        PreviousVehicle := T[Tab].FieldByName('Veiculo').AsString;
+      T[Tab].Edit;
+    end;
+    for I := 0 to T[Tab].FieldCount-1 do
+    begin
+      C := Editors[I];
+      if C = nil then Continue;
+      F := T[Tab].Fields[I];
+      if not CanWriteField(F.FieldName) then Continue;
+      if C is TDateTimePicker then
+      begin
+        if TDateTimePicker(C).Checked then F.AsDateTime := TDateTimePicker(C).Date
+        else F.Clear;
+      end
+      else if C is TComboBox then
+      begin
+        S := TComboBox(C).Text;
+        if S = '' then F.Clear else F.AsString := S;
+      end
+      else if C is TMemo then
+      begin
+        S := TMemo(C).Lines.Text;
+        if S = '' then F.Clear else F.AsString := S;
+      end
+      else if C is TEdit then
+      begin
+        S := Trim(TEdit(C).Text);
+        if S = '' then F.Clear
+        else if F.DataType in [ftSmallint, ftInteger, ftWord] then
+        begin
+          if not TryStrToInt(S, N) then
+            raise Exception.Create('Valor inteiro inv' + #225 + 'lido em ' + F.FieldName + ': ' + S);
+          F.AsInteger := N;
+        end
+        else if F.DataType in [ftFloat, ftCurrency, ftBCD] then
+        begin
+          if not TryStrToFloat(S, X) then
+            raise Exception.Create('Valor num' + #233 + 'rico inv' + #225 + 'lido em ' + F.FieldName + ': ' + S);
+          F.AsFloat := X;
+        end
+        else F.AsString := S;
+      end;
+    end;
+    if Tab = 9 then
+    begin
+      S := Trim(PasswordEdit.Text);
+      if IsNew and (S = '') then
+        raise Exception.Create('Informe uma senha para o novo usu' + #225 + 'rio.');
+      if S <> '' then T[9].FieldByName('Hash').AsString := Hash(S);
+    end;
+    T[Tab].Post;
+    SavedID := T[Tab].FieldByName('ID').AsString;
+    IsNew := False;
+    CurrentID := SavedID;
+    SetEditing(False);
+    RefreshList;
+    if (SavedID <> '') and T[Tab].Locate('ID', StrToInt(SavedID), []) then
+    begin
+      CurrentID := SavedID;
+      LoadRecord;
+    end;
+  except
+    on E: Exception do
+    begin
+      if T[Tab].State in dsEditModes then T[Tab].Cancel;
+      IsNew := SavedID = '';
+      SetEditing(True);
+      ShowMessage('N' + #227 + 'o foi poss' + #237 + 'vel salvar: ' + E.Message);
+    end;
+  end;
+end;
+
+procedure TFrmCadastroBase.CancelRecord(Sender: TObject);
+begin
+  IsNew := False;
+  SetEditing(False);
+  RefreshList;
+end;
+
+procedure TFrmCadastroBase.DeleteRecord(Sender: TObject);
+var
+  VeiculoAnterior: string;
+begin
+  if CurrentID = '' then Exit;
+  if MessageDlg('Excluir o registro selecionado?', mtConfirmation,
+    [mbYes, mbNo], 0) <> mrYes then Exit;
+  try
+    VeiculoAnterior := '';
+    if T[Tab].Locate('ID', StrToInt(CurrentID), []) then
+    begin
+      if Tab in [6, 7] then
+        VeiculoAnterior := T[Tab].FieldByName('Veiculo').AsString;
+      T[Tab].Delete;
+    end;
+    if (VeiculoAnterior <> '') and (Tab in [6, 7]) then
+      try
+        AtualizarMediaKmL(VeiculoAnterior);
+      except
+        on E: Exception do
+          ShowMessage('Registro exclu' + #237 + 'do. O consumo m' + #233 +
+            'dio n' + #227 + 'o foi atualizado: ' +
+            E.Message);
+      end;
+    RefreshList;
+  except
+    on E: Exception do ShowMessage('N' + #227 + 'o foi poss' + #237 +
+      'vel excluir: ' + E.Message);
+  end;
+end;
+
+procedure TFrmCadastroBase.Filtrar(Sender: TObject);
+var
+  A, B: string;
+  Ini, Fim: TDateTime;
+begin
+  A := '01/01/' + FormatDateTime('yyyy', Date);
+  B := DateToStr(Date);
+  if not (InputQuery('Filtrar per' + #237 + 'odo', 'De (dd/mm/aaaa):', A) and
+    InputQuery('Filtrar per' + #237 + 'odo', 'At' + #233 + ' (dd/mm/aaaa):', B)) then Exit;
+  if not TryStrToDate(A, Ini) or not TryStrToDate(B, Fim) then
+  begin
+    ShowMessage('Informe datas v' + #225 + 'lidas no formato dd/mm/aaaa.');
+    Exit;
+  end;
+  if Ini > Fim then
+  begin
+    ShowMessage('A data inicial deve ser anterior ' + #224 + ' data final.');
+    Exit;
+  end;
+  DIni := Ini;
+  DFim := Fim;
+  PeriodoAtivo := True;
+  RefreshList;
+end;
+
+procedure TFrmCadastroBase.PorCurso(Sender: TObject);
+begin
+  if InputQuery('Consulta por curso',
+    'Inform' + #225 + 'tica, Alimentos, Zootecnia ou Agro (vazio = todos):', Curso) then
+  begin
+    RefreshList;
+  end;
+end;
+
+procedure TFrmCadastroBase.Validar(D: TDataSet);
+var
+  C: TADODataSet;
+  A, B: string;
+  M: Integer;
+  KmIni, KmFim: Double;
+  function S(const N: string): string;
+  begin
+    Result := D.FieldByName(N).AsString;
+  end;
+  function Momento(X: TDataSet; const Dia, Hora, Padrao: string): string;
+  var
+    H: string;
+  begin
+    H := Trim(X.FieldByName(Hora).AsString);
+    if H = '' then H := Padrao;
+    if Length(H) = 4 then H := '0' + H;
+    Delete(H, 3, 1);
+    Result := FormatDateTime('yyyymmdd', X.FieldByName(Dia).AsDateTime) + H;
+  end;
+  function FimMomento(X: TDataSet): string;
+  begin
+    if (Trim(X.FieldByName('Saida').AsString) <> '') and
+      (Trim(X.FieldByName('Retorno').AsString) = '') then
+      Result := '999912312359'
+    else
+      Result := Momento(X, 'Termino', 'Retorno', '23:59');
+  end;
+  function HoraValida(const H: string): Boolean;
+  var
+    HH, MM: Integer;
+    S: string;
+  begin
+    Result := True;
+    if Trim(H) = '' then Exit;
+    S := Trim(H);
+    if (Length(S) = 4) and (S[2] = ':') then S := '0' + S;
+    Result := (Length(S) = 5) and (S[3] = ':') and
+      TryStrToInt(Copy(S, 1, 2), HH) and TryStrToInt(Copy(S, 4, 2), MM) and
+      (HH >= 0) and (HH <= 23) and (MM >= 0) and (MM <= 59);
+  end;
+begin
+  if Tab = 8 then
+  begin
+    if (S('Veiculo') = '') or (S('Servico') = '') or
+      D.FieldByName('Entrada').IsNull then
+      raise Exception.Create('Informe ve' + #237 + 'culo, data de entrada e servi' + #231 + 'o.');
+    if not T[0].Locate('Placa', S('Veiculo'), [loCaseInsensitive]) then
+      raise Exception.Create('Selecione um ve' + #237 + 'culo cadastrado.');
+    if not D.FieldByName('Liberacao').IsNull and
+      (D.FieldByName('Liberacao').AsDateTime < D.FieldByName('Entrada').AsDateTime) then
+      raise Exception.Create('A libera' + #231 + #227 + 'o n' + #227 + 'o pode ser anterior ' + #224 + ' entrada.');
+    Exit;
+  end;
+  if Tab <> 6 then Exit;
+  if (S('Veiculo') = '') or (S('Motorista') = '') or
+    D.FieldByName('Inicio').IsNull then
+    raise Exception.Create('Informe ve' + #237 + 'culo, motorista e data de in' + #237 + 'cio.');
+  if not HoraValida(S('Saida')) or not HoraValida(S('Retorno')) then
+    raise Exception.Create('Informe os horarios no formato HH:MM.');
+  if not T[0].Locate('Placa', S('Veiculo'), [loCaseInsensitive]) then
+    raise Exception.Create('Selecione um ve' + #237 + 'culo cadastrado.');
+  if not T[1].Locate('Nome', S('Motorista'), [loCaseInsensitive]) then
+    raise Exception.Create('Selecione um motorista cadastrado.');
+  if D.FieldByName('Termino').IsNull then
+    D.FieldByName('Termino').AsDateTime := D.FieldByName('Inicio').AsDateTime;
+  if S('Status') = '' then D.FieldByName('Status').AsString := 'Pendente';
+  if (not D.FieldByName('KmIni').IsNull) and (not D.FieldByName('KmFim').IsNull) then
+  begin
+    KmIni := D.FieldByName('KmIni').AsFloat;
+    KmFim := D.FieldByName('KmFim').AsFloat;
+    if KmFim < KmIni then
+      ShowMessage('Aviso: km final menor que o inicial. O registro ser' + #225 + ' salvo.');
+  end;
+  if S('Status') = 'Cancelada' then Exit;
+  if D.FieldByName('Numero').IsNull or (S('Numero') = '') then
+  begin
+    M := 0;
+    C := Copia(6);
+    try
+      C.First;
+      while not C.Eof do
+      begin
+        if C.FieldByName('Numero').AsInteger > M then
+          M := C.FieldByName('Numero').AsInteger;
+        C.Next;
+      end;
+    finally
+      C.Free;
+    end;
+    D.FieldByName('Numero').AsInteger := M + 1;
+  end;
+  C := Copia(8);
+  try
+    C.First;
+    while not C.Eof do
+    begin
+      if TextoIgual(C.FieldByName('Veiculo').AsString, S('Veiculo')) and
+        C.FieldByName('Liberacao').IsNull and (S('Status') <> 'Atendida') and
+        (C.FieldByName('Entrada').IsNull or
+         (C.FieldByName('Entrada').AsDateTime <= D.FieldByName('Inicio').AsDateTime)) then
+        raise Exception.Create('Ve' + #237 + 'culo em manuten' + #231 + #227 + 'o: reserva bloqueada.');
+      C.Next;
+    end;
+  finally
+    C.Free;
+  end;
+  C := Copia(6);
+  try
+    A := Momento(D, 'Inicio', 'Saida', '00:00');
+    B := FimMomento(D);
+    C.First;
+    while not C.Eof do
+    begin
+      if (not D.FieldByName('ID').IsNull) and
+        (C.FieldByName('ID').AsString = D.FieldByName('ID').AsString) then
+      begin
+        C.Next;
+        Continue;
+      end;
+      if (C.FieldByName('Status').AsString <> 'Cancelada') and
+        (TextoIgual(C.FieldByName('Veiculo').AsString, S('Veiculo')) or
+         TextoIgual(C.FieldByName('Motorista').AsString, S('Motorista'))) and
+        (Momento(C, 'Inicio', 'Saida', '00:00') < B) and (FimMomento(C) > A) then
+      begin
+        ShowMessage('Aviso: ve' + #237 + 'culo ou motorista j' + #225 +
+          ' tem viagem no mesmo per' + #237 + 'odo (n' + #250 + 'mero ' +
+          C.FieldByName('Numero').AsString + '). O registro ser' + #225 + ' salvo.');
+        Break;
+      end;
+      C.Next;
+    end;
+  finally
+    C.Free;
+  end;
+end;
+
+procedure TFrmCadastroBase.Gravou(D: TDataSet);
+var
+  Servico, CampoTroca: string;
+  Km: Double;
+begin
+  Registrar('Gravou em ' + Nomes[Tab] + ': ' + D.Fields[1].AsString);
+  if Tab in [6, 7] then
+  begin
+    try
+      if (PreviousVehicle <> '') and
+        not TextoIgual(PreviousVehicle, D.FieldByName('Veiculo').AsString) then
+        AtualizarMediaKmL(PreviousVehicle);
+      AtualizarMediaKmL(D.FieldByName('Veiculo').AsString);
+    except
+      on E: Exception do
+        ShowMessage('Registro salvo. O consumo m' + #233 + 'dio n' + #227 +
+          'o foi atualizado: ' + E.Message);
+    end;
+  end;
+  if Tab <> 8 then Exit;
+  Servico := AnsiLowerCase(D.FieldByName('Servico').AsString);
+  Servico := StringReplace(Servico, #243, 'o', [rfReplaceAll]);
+  CampoTroca := '';
+  if (Pos('trocar', Servico) > 0) and (Pos('pneu', Servico) > 0) then
+    CampoTroca := 'UltPneuKm'
+  else if (Pos('trocar oleo do motor', Servico) > 0) or
+    TextoIgual(Servico, 'trocar oleo') then
+    CampoTroca := 'UltOleoKm';
+  if CampoTroca = '' then Exit;
+  if not T[0].Locate('Placa', D.FieldByName('Veiculo').AsString,
+    [loCaseInsensitive]) then
+  begin
+    ShowMessage('Manuten' + #231 + #227 + 'o salva, mas o ve' + #237 +
+      'culo n' + #227 + 'o foi localizado para atualizar a troca.');
+    Exit;
+  end;
+  if T[0].FieldByName('KmAtual').IsNull then
+  begin
+    ShowMessage('Manuten' + #231 + #227 + 'o salva. Informe KmAtual no cadastro do ve' +
+      #237 + 'culo para registrar a troca.');
+    Exit;
+  end;
+  Km := T[0].FieldByName('KmAtual').AsFloat;
+  try
+    T[0].Edit;
+    T[0].FieldByName(CampoTroca).AsFloat := Km;
+    T[0].Post;
+  except
+    on E: Exception do
+    begin
+      if T[0].State in dsEditModes then T[0].Cancel;
+      ShowMessage('Manuten' + #231 + #227 + 'o salva, mas n' + #227 +
+        'o foi poss' + #237 + 'vel atualizar ' +
+        CampoTroca + ': ' + E.Message);
+      Exit;
+    end;
+  end;
+  ShowMessage('Troca registrada em ' + FormatFloat('0', Km) + ' km.');
+end;
+
+procedure TFrmCadastroBase.Apagou(D: TDataSet);
+begin
+  Registrar('Excluiu em ' + Nomes[Tab] + ': ' + D.Fields[1].AsString);
+end;
+
+procedure TFrmCadastroBase.Autorizacao(Sender: TObject);
+var
+  H: string;
+  EmBranco: Boolean;
+  function Campo(const Nome, Rotulo: string): string;
+  var
+    Valor: string;
+  begin
+    Valor := '&nbsp;';
+    if not EmBranco and not T[6].FieldByName(Nome).IsNull then
+      Valor := Html(T[6].FieldByName(Nome).AsString);
+    Result := '<div class="field"><label>' + Rotulo +
+      '</label><strong>' + Valor + '</strong></div>';
+  end;
+begin
+  EmBranco := TButton(Sender).Tag = 1;
+  if not EmBranco and ((CurrentID = '') or not T[6].Locate('ID', StrToInt(CurrentID), [])) then
+  begin
+    ShowMessage('Selecione uma viagem para imprimir a autoriza' + #231 + #227 + 'o.');
+    Exit;
+  end;
+  H := '<div class="document-title"><h1>AUTORIZA&Ccedil;&Atilde;O DE SA&Iacute;DA E USO DE VE&Iacute;CULO OFICIAL</h1>' +
+    '<p>Documento para autoriza&ccedil;&atilde;o e controle da viagem</p></div>' +
+    '<div class="form-row">' + Campo('Numero', 'N&uacute;mero da viagem') +
+    Campo('Solicitante', 'Solicitante / setor') + '</div>' +
+    '<div class="form-row">' + Campo('Destino', 'Destino') +
+    Campo('Origem', 'Origem') + '</div>' +
+    '<div class="form-row">' + Campo('Motivo', 'Finalidade da viagem') + '</div>' +
+    '<h2>Per&iacute;odo solicitado</h2><div class="form-row">' +
+    Campo('Inicio', 'Data de sa&iacute;da') + Campo('Saida', 'Hora de sa&iacute;da') +
+    Campo('Termino', 'Data prevista de retorno') +
+    Campo('Retorno', 'Hora prevista de retorno') + '</div>' +
+    '<h2>Veiculo e execucao</h2><div class="form-row">' +
+    Campo('Veiculo', 'Veiculo / placa') + Campo('Motorista', 'Motorista') +
+    Campo('Ocupantes', 'N&uacute;mero de ocupantes') + '</div>' +
+    '<div class="form-row">' + Campo('KmIni', 'Od&ocirc;metro na sa&iacute;da (km)') +
+    Campo('KmFim', 'Od&ocirc;metro no retorno (km)') +
+    Campo('Curso', 'Curso / unidade atendida') + '</div>' +
+    '<h2>Autoriza&ccedil;&otilde;es</h2><div class="form-row">' +
+    Campo('AutDAP', 'DAP - autoriza&ccedil;&atilde;o') +
+    Campo('AutSTO', 'Setor de Oficina - autoriza&ccedil;&atilde;o') +
+    Campo('Vigilante', 'Conferencia do vigilante') + '</div>' +
+    '<div class="signatures"><div class="signature">Assinatura do solicitante</div>' +
+    '<div class="signature">Autoriza&ccedil;&atilde;o DAP</div>' +
+    '<div class="signature">Autoriza&ccedil;&atilde;o do Setor de Oficina</div></div>' +
+    '<div class="signatures"><div class="signature">Motorista</div>' +
+    '<div class="signature">Vigilante / controle de sa&iacute;da</div></div>' +
+    '<p class="small">Preencher os campos de execu&ccedil;&atilde;o e hod&ocirc;metro no retorno do ve&iacute;culo. ' +
+    'Este formulario deve acompanhar a autorizacao institucional vigente.</p>';
+  Imprimir('autorizacao.html', H);
+end;
+
+procedure TFrmCadastroBase.PrintTable(Sender: TObject);
+var
+  H: string;
+  I: Integer;
+  SavedID: string;
+begin
+  H := '<h3>' + Html(Nomes[Tab]) + '</h3><table border=1 cellspacing=0><tr>';
+  for I := 1 to T[Tab].FieldCount-1 do
+    if (T[Tab].Fields[I].FieldName <> 'Hash') and
+      (T[Tab].Fields[I].FieldName <> 'ID') then
+      H := H + '<th>' + Html(T[Tab].Fields[I].FieldName);
+  H := H + '</tr>';
+  SavedID := T[Tab].FieldByName('ID').AsString;
+  T[Tab].DisableControls;
+  try
+    T[Tab].First;
+    while not T[Tab].Eof do
+    begin
+      H := H + '<tr>';
+      for I := 1 to T[Tab].FieldCount-1 do
+        if (T[Tab].Fields[I].FieldName <> 'Hash') and
+          (T[Tab].Fields[I].FieldName <> 'ID') then
+          H := H + '<td>' + Html(T[Tab].Fields[I].AsString);
+      T[Tab].Next;
+    end;
+  finally
+    T[Tab].EnableControls;
+    if SavedID <> '' then T[Tab].Locate('ID', StrToInt(SavedID), []);
+  end;
+  Imprimir('tabela.html', H + '</table>');
+end;
+
+destructor TFrmCadastroBase.Destroy;
+begin
+  IDs.Free;
+  inherited Destroy;
+end;
+
+procedure AbrirTabela(AFormClass: TFrmCadastroClass; ATab: Integer);
+var
+  F: TFrmCadastroBase;
+  I: Integer;
+begin
+  F := AFormClass.CreateNew(nil);
+  try
+    F.Tab := ATab;
+    Curso := '';
+    PeriodoAtivo := False;
+    for I := 0 to NT-1 do T[I].Requery;
+    F.Perm := Permissao(ATab);
+    if F.Perm = 'Nenhum' then
+    begin
+      ShowMessage('Sem permissao.');
+      Exit;
+    end;
+    F.Build;
+    F.ShowModal;
+  finally
+    if T[ATab].State in dsEditModes then T[ATab].Cancel;
+    T[ATab].BeforePost := nil;
+    T[ATab].AfterPost := nil;
+    T[ATab].AfterDelete := nil;
+    F.Free;
+  end;
+end;
+
+end.

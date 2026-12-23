@@ -1,0 +1,282 @@
+Numero;Inicio;Termino;Saida;Retorno;Veiculo;Motorista;Origem;Destino;Motivo;KmIni;KmFim;Status;Vigilante
+1;01/09/2026;01/09/2026;;;PJY-9091;Estevam;Santa Inês;Ubaíra;Viagem conduzir Servidor;77421;77471;Atendida;
+2;01/09/2026;01/09/2026;;;TKL-8F99;Estevam;Santa Inês;Santo Antonio;Levar Veiculo para manutenção;73564;73770;Atendida;
+3;02/09/2026;02/09/2026;;;OUK-7475;Estevam;Santa Inês;Itiruçú;Conduzir Alunos e Professores do Curso de Alimentos;100060;100120;Atendida;Edmilson
+4;02/09/2026;02/09/2026;;;OUY-2193;Romilson;Santa inês;;;239236;239318;Atendida;
+5;02/09/2026;02/09/2026;;;JOP-0773;Estevam;Santa Inês;Santa Inês;Conduzir alunos para o teatro;100120;100125;Atendida;
+6;02/09/2026;02/09/2026;;;OZV-3088;Raiana;Santa Inês;Santa Inês;Conduzir alunos para o Hospital;143028;143036;Atendida;
+7;02/09/2026;02/09/2026;;;JOA-1902;Romilson;Santa Inês;Santa Inês;Conduzir alunos para o Famif;147022;147028;Atendida;
+8;03/09/2026;03/09/2026;;;PJY-9091;Nelson;Santa Inês;Planaltino;Divulgação do Prosel;77483;77826;Atendida;
+9;03/09/2026;03/09/2026;;;OZV-3088;Renato;Santa Inês;Santa Inês;Conduzir alunos Centro de Saúde;143039;143047;Atendida;
+10;03/09/2026;03/09/2026;;;OZV-3088;Renato;Santa Inês;Santa Inês;Conduzir  aluno;143054;143062;Atendida;
+11;03/09/2026;03/09/2026;;;OUY-2193;Romilson;Santa Inês;Santa Inês;Partiu IF;239387;239397;Atendida;
+12;03/09/2026;03/09/2026;;;TKL-8F99;Estevam;Santa Inês;Santo Antonio;Levar veiculo para manutenção;101598;101705;Atendida;
+13;03/09/2026;03/09/2026;;;OZV-3088;Renato;Santa Inês;Santa Inês;Conduzir alunos Centro de Saúde;143039;143047;Atendida;
+14;04/09/2026;04/09/2026;;;OUY-2193;;Santa Inês;Santa Inês;Conduzir alunos;29402;29410;Atendida;
+15;04/09/2026;04/09/2026;;;MFV-8819;;Santa Inês;Santa Inês;Conduzir Professores;136994;137001;Atendida;
+16;04/09/2026;04/09/2026;;;PJY-9091;Romilson;Santa Inês;Santa Inês;Abastecimento;77474;77481;Atendida;
+17;04/09/2026;04/09/2026;;;MFV-8819;Estevam;Santa Inês;Jequié;Famif;137003;137186;Atendida;
+18;04/09/2026;04/09/2026;;;OZV-3088;Angelo;Santa Inês;Itiruçú;Diversos;143080;143203;Atendida;
+19;08/09/2026;08/09/2026;;;PJY-9091;Romilson;Santa Inês;Laje;Divulgação do Prosel;77828;78006;Atendida;
+20;08/09/2026;08/09/2026;;;JOP-0773;Estevam;Santa Inês;Salvador;Buscar materiais para o refeitório;100000;100590;Atendida;
+21;08/09/2026;08/09/2026;;;OZV-3088;Angelo;Santa Inês;Ubaíra;Buscar Materiais;143232;143253;Atendida;
+22;09/09/2026;09/09/2026;;;JOP-0773;Jailson;Santa Inês;Jequié;Famif;145600;145844;Atendida;
+23;09/09/2026;09/09/2026;;;MFV-8819;Romilson;Santa Inês;Santa Inês;Material;137194;137202;Atendida;
+24;08/09/2026;08/09/2026;;;MFV-8819;Estevam;Santa Inês;Santa Inês;Material;137204;137208;Atendida;
+25;08/09/2026;08/09/2026;;;OZV-3088;Angelo;Santa Inês;Cravolandia;Prefeitura;143369;143398;Atendida;
+26;08/09/2026;08/09/2026;;;OUK-7475;Estevam;Santa Inês;Santa Inês;Conduzir Servidores;239616;239621;Atendida;
+27;08/09/2026;08/09/2026;;;jrd-2214;Romilson;Santa Inês;Santa Inês;Famif;82730;82739;Atendida;
+28;08/09/2026;08/09/2026;;;PJY-9091;Romilson;Santa Inês;Lagedo do Tabocal;Divulgação Prosel;78023;78166;Atendida;
+29;08/09/2026;08/09/2026;;;OZV-3088;Renato;Santa Inês;Santa Inês;Conduzir Alunos;143403;143415;Atendida;
+30;09/09/2026;09/09/2026;;;PJY-9091;Jailson;Santa Inês;Santa Inês;Partiu IF;78170;78188;Atendida;
+31;11/09/2026;11/09/2026;;;OUY-2193;Estevam;Santa Inês;Santa Inês;Conduzir alunos;239628;239636;Atendida;
+32;11/09/2026;11/09/2026;;;MFV-8819;Romilson;Santa Inês;Santa Inês;Detran;137213;137220;Atendida;
+33;11/09/2026;11/09/2026;;;OUY-2193;Estevam;Santa Inês;Jaguaquara;Conduzir Aluno Falecimento do pai;239641;239719;Atendida;
+34;11/09/2026;11/09/2026;;;MFV-8819;Romilson;Santa Inês;Santa Inês;Cartorio;137223;137232;Atendida;
+35;11/09/2026;11/09/2026;;;PJY-9091;Jefferson;Santa Inês;Itaquara;Divulgação Prosel;78192;78276;Atendida;
+36;11/09/2026;11/09/2026;;;PJY-9091;Jailson;Santa Inês;Santa Inês;Levar Documentos;78278;78287;Atendida;
+37;14/09/2026;14/09/2026;;;PJY-9091;Romilson;Santa Inês;Santa Inês;Abastecimento;78289;78294;Atendida;
+38;14/09/2026;14/09/2026;;;MFV-8819;Romilson;Santa Inês;Santa Inês;Buscar Documento;137235;137242;Atendida;
+39;14/09/2026;14/09/2026;;;OUY-2193;Estevam;Santa Inês;Ubaíra;Buscar Materiais;239723;239776;Atendida;
+40;14/09/2026;14/09/2026;;;OZV-3088;Angelo;Santa Inês;Santa Inês;Buscar materiais;143429;143436;Atendida;
+41;14/09/2026;14/09/2026;;;JRJ-9195;Estevam;Santa Inês;Santa Inês;Partiu IF;1020;1025;Atendida;
+42;14/09/2026;14/09/2026;;;jrd-2214;Angelo;Santa Inês;Ubaíra;Buscar materias;82783;82830;Atendida;
+43;14/09/2026;14/09/2026;;;OUY-2193;Guilherme;Santa Inês;Jenipapo;Divulgação Prosel Proeja;239782;239831;Atendida;
+44;14/09/2026;14/09/2026;;;OZV-3088;Alana;Santa Inês;Santa Inês;Levar aluno ao Hospital;100136;100142;Atendida;
+45;15/09/2026;15/09/2026;;;OZV-3088;Estevam;Santa Inês;Santa Inês;Levar aluno ao Hospital;143443;143451;Atendida;
+46;15/09/2026;15/09/2026;;;PJY-9091;Estevam;Santa Inês;Ubaíra;Levar aluno ao Hospital;78299;78377;Atendida;
+47;15/09/2026;15/09/2026;;;OZV-3088;Estevam;Santa Inês;Santa Inês;Levar aluno ao Hospital;143462;143470;Atendida;
+48;15/09/2026;15/09/2026;;;OZV-3088;Estevam;Santa Inês;Santa Inês;Levar aluno ao Hospital;143454;143458;Atendida;
+49;15/09/2026;15/09/2026;;;OZV-3088;Estevam;Santa Inês;Santa Inês;Buscar aluno no Hospital;143473;143481;Atendida;
+50;15/09/2026;15/09/2026;;;OZV-3088;Estevam;Santa Inês;Santa Inês;Busacar aluno no Hospital;143484;143491;Atendida;
+51;16/09/2026;16/09/2026;;;JOP-0773;Estevam;Santa Inês;Lagoa Queimada;Treinamento JEIF 2026;1;18;Atendida;Adailton
+52;16/09/2026;16/09/2026;09:10;10:55;MFV-8819;Romilson;Santa Inês;Santa Inês;Detran;137257;137266;Atendida;Adailton
+53;16/09/2026;16/09/2026;13:50;14:00;OUY-2193;Estevam;Santa Inês;Santa Inês;Buscar aluno no Hospital;139834;139839;Atendida;Adailton
+54;16/09/2026;16/09/2026;10:25;10:50;OZV-3088;Angelo;santa Inês;Santa Inês;Conduzir alunos;143504;143514;Atendida;Adailton
+55;16/09/2026;16/09/2026;09:00;16:20;PJY-9091;André;Santa Inês;Laje;Divulgação Prosel EAD;78285;78428;Atendida;Adailton
+56;16/09/2026;16/09/2026;06:05;12:15;JRJ-9195;Estevam;Santa Inês;Jequié;Visita Tecnica - Curso Tec. em Alimentos;1;176,2;Atendida;Adailton
+57;17/09/2026;17/09/2026;07:49;09:48;OZV-3088;Angelo;Santa Inês;Ubaíra;Buscar material;143523;143580;Atendida;Edmilson
+58;17/09/2026;17/09/2026;07:04;08:18;jrd-2214;Jailson;Santa Inês;Ubaíra;Buscar Farinha;82872;82923;Atendida;Edmilson
+59;17/09/2026;17/09/2026;14:58;17:54;OZV-3088;Angelo;Santa Inês;Jaguaquara;Conduzir Aluno;143624;143729;Atendida;Edmilson
+60;17/09/2026;17/09/2026;07:40;14:20;PJY-9091;Romilson;Santa Inês;Jaguaquara;Prosel EAD;239841;239949;Atendida;Edmilson
+61;17/09/2026;17/09/2026;18:49;20:14;OZV-3088;Raina;Santa Inês;Santa Inês;Levar aluno ao Hospital;143731;143740;Reservada;Ednaldo
+62;18/09/2026;18/09/2026;07:22;11:24;TKL-8F99;Estevam;Santa Inês;Mutuípe;Conduzir Diretora Geral e Diretora Acadêmica;73773;73872;Atendida;Jherenmi
+63;18/09/2026;18/09/2026;08:00;16:11;MFV-8819;Romilson;Santa Inês;Maracás;Prosel EAD;137436;137625;Atendida;Jherenmi
+64;18/09/2026;18/09/2026;12:30;11:08;OUY-2193;Romilson;Santa Inês;Mutuípe;Revisão veículo (saída 16.09.26);252023;252113;Atendida;Adailton
+65;18/09/2026;18/09/2026;12:28;12:48;TKL-8F99;Estevam;Santa Inês;Santa Inês;Abastecimento;73875;73882;Atendida;Jherenmi
+66;18/09/2026;18/09/2026;11:53;12:15;OUK-7475;Jailson;Santa Inês;Santa inês;Abastecimento;138131;138136;Atendida;Jherenmi
+67;18/09/2026;18/09/2026;13:09;06:31;OUY-2193;Estevam;Santa Inês;Ubaíra;Divulgação Prossel carro de som;239956;240022;Atendida;Jherenmi
+68;18/09/2026;18/09/2026;13:08;18:58;TKL-8F99;Jailson;Santa Inês;Itajibá;Conduzir palestrante Indigena;73882;74189;Atendida;Jherenmi
+69;18/09/2026;18/09/2026;22:06;22:50;jrd-2214;Tamires;Santa Inês;Santa Inês;Levar aluno ao Hospital;88832;88841;Atendida;Carlos Miranda
+70;19/09/2026;19/09/2026;07:17;09:35;OZV-3088;Tamires;Santa Inês;Santa Inês;Levar aluno ao Hospital;143752;143820;Atendida;Jair souza
+71;19/09/2026;19/09/2026;07:50;11:02;JRJ-9195;Estevam;Santa Inês;Lagoa Queimada;Sábado Letivo Tec. em Alimentos;1;30;Atendida;Jair souza
+72;19/09/2026;19/09/2026;;;OUY-2193;Estevam;Santa Inês;Ubaíra;Buscar alunos para Enade;;;Atendida;
+73;20/09/2026;20/09/2026;08:45;21:47;JRJ-9195;Estevam;Santa Inês;Jequié;Conduzir alunos Enade;1;345;Atendida;ADAILTON
+74;20/09/2026;20/09/2026;03:45;02:38;OUK-7475;Jailson;Santa Inês;Lauro de Freitas;Fanfarra de Santa Inês (empréstimo Prefeitura);138138;138745;Atendida;Carlos Antonio
+75;20/09/2026;20/09/2026;21:53;11:14;JOP-0773;Estevam;Santa Inês;Jiquiriçá;Retornar com alunos Enade;1;81;Atendida;JEFHESON
+76;20/09/2026;20/09/2026;03:20;03:30;TKL-8F99;Jailson;Santa Inês;Santa Inês;Buscar ferramentas;74191;74200;Atendida;Cal
+77;20/09/2026;20/09/2026;19:15;20:33;OZV-3088;Raina;Santa Inês;Santa Inês;Levar aluno ao hospital;143822;143831;Atendida;JEFHESON
+78;21/09/2026;21/09/2026;15:55;16:55;MFV-8819;Estevam;Santa Inês;Jaguaquara;Buscar Gêneros alimenticios;137629;137700;Atendida;EDMILSON
+79;22/09/2026;22/09/2026;10:08;12:47;OLP-3875;Jailson;Santa Inês;Ubaíra;Buscar materiais;159198;159249;Atendida;JHERENMI
+80;22/09/2026;22/09/2026;08:54;09:29;OLP-3875;Jailson;Santa Inês;Santa Inês;Buscar Cadeiras;159186;159196;Atendida;JHERENMI
+81;22/09/2026;22/09/2026;10:51;13:47;MFV-8819;Angelo;Santa Inês;Jaguaquara;Buscar Gêneros alimenticios;137704;137797;Atendida;JHERENMI
+82;22/09/2026;22/09/2026;08:10;10:07;OZV-3088;Renato;Santa Inês;Santa Inês;Levar aluno no posto de saúde;143849;143864;Atendida;JHERENMI
+83;22/09/2026;22/09/2026;11:13;11:50;TKL-8F99;Romilson;Santa Inês;Santa Inês;Abastecimento;74207;74213;Atendida;JHERENMI
+84;22/09/2026;22/09/2026;15:05;15:24;MFV-8819;Angelo;Santa Inês;Santa Inês;Conduzir aluno;137803;137811;Atendida;JHERENMI
+85;23/09/2026;23/09/2026;12:24;23:40;TKL-8F99;Estevam;Santa Inês;Salvador;Conduzir Diretora Geral para reunião do Codir;74216;74801;Atendida;JHERENMI
+86;23/09/2026;23/09/2026;;;PJY-9091;Guilherme;Santa Inês;Jiquiricá;Prosel Proeja;;;Reservada;
+87;23/09/2026;23/09/2026;13:40;15:09;MFV-8819;Jailson;Santa Inês;Santa Inês;Buscar água de poço para amostra - Zona Rural;137816;137840;Atendida;Jair
+88;23/09/2026;23/09/2026;15:14;15:48;MFV-8819;Jailson;Santa Inês;Santa Inês;Correios;137841;137850;Atendida;Jair
+89;23/09/2026;23/09/2026;14:10;15:39;OZV-3088;Angelo;Santa Inês;Ent. de Jaguaquara;Conduzir aluno com problemas de saúde;143877;143977;Atendida;Jair
+90;23/09/2026;23/09/2026;16:17;16:33;OZV-3088;Angelo;Santa Inês;Santa Inês;Partiu IF;143979;143988;Atendida;Jair
+91;23/09/2026;23/09/2026;19:28;20:20;OZV-3088;Tamires;Santa Inês;Santa Inês;Levar aluno ao hospital;143990;143999;Atendida;Carlos
+92;24/09/2026;24/09/2026;15:37;20:15;JRJ-9195;André Queiroz;Santa Inês;Feira de Santana;Empréstimo para o IF de Mangabeira - Viagem técnica (Saída 22 à tarde);202797;203374;Atendida;Jair
+93;24/09/2026;24/09/2026;06 40;17:00;TKL-8F99;Jailson;Santa Inês;Serrinha;Buscar Professora Proeja;74803;75285;Atendida;adailton
+94;24/09/2026;24/09/2026;06:45;12:25;PJY-9091;Romilson;Santa Inês;Laje;Prosel EAD - Romilson e Professor William;78564;78645;Atendida;Adailton
+95;24/09/2026;24/09/2026;17:25;17:50;JRH-2780;Estevam;Santa Inês;Santa Inês;Devolver  materiais na cidade;159254;159260;Atendida;JHERENMI
+96;24/09/2026;24/09/2026;;;JOA-1902;Estevam;Santa Inês;Santo Antonio;Buscar o Micro da manutenção;1;105;Atendida;Adailton
+97;24/09/2026;24/09/2026;12:45;13:25;PJY-9091;Romilson;Santa Inês;Santa Inês;Levar aluno ao hospital;78651;78660;Atendida;Adailton
+98;24/09/2026;24/09/2026;18:30;;PJY-9091;Estevam;Santa Inês;Ubaíra;Conduzir servidores;78676;78727;Atendida;JEFHESON
+99;24/09/2026;24/09/2026;06:57;07:10;OUY-2193;Estevam;Santa Ines;Santa Inês;Levar aluno ao hospital;240096;240105;Atendida;Adailton
+100;24/09/2026;24/09/2026;16:04;16:20;OZV-3088;Renato;Santa Inês;Santa Inês;Levar aluno ao hospital;144029;144038;Atendida;Adailton
+101;24/09/2026;24/09/2026;14:25;14:35;OZV-3088;Renato;Santa Inês;Santa Inês;Levar aluno ao hospital;144017;144025;Atendida;Adailton
+102;25/09/2026;26/09/2026;06 45;06:40;TKL-8F99;Estevam;Santa Inês;Salvador;Conduzir Diretores para reunião Reitoria;75287;75841;Atendida;adailton
+103;25/09/2026;25/09/2026;07:00;14 00;OUY-2193;Jailson;Santa Inês;Mutuípe;Divulgação Prosel Carro de som;240110;240231;Atendida;ADAILTON
+104;25/09/2026;26/09/2026;17 15;10:01;PJY-9091;Jailson;Santa Inês;Serrinha;Levar Professora Proeja;78789;79318;Atendida;ADAILTON
+105;30/09/2026;30/09/2026;07:00;13:43;TKL-8F99;Estevam;Santa Inês;Jequié;Divulgação Prosel EAD;75843;76033;Atendida;JHERENMI
+106;30/09/2026;01/10/2026;11:33;17:40;OLP-3875;;Santa Inês;Itaberaba/Salvador;Empréstimo ao Campus Itaberaba;159264;160023;Atendida;JHERENMI
+107;01/10/2026;01/10/2026;10:00;;TKL-8F99;Jailson;Santa Inês;Cravolândia;Entregar Oficio a Prefeitura;76035;76068;Atendida;Jair
+108;01/10/2026;01/10/2026;09:28;;JKZ0155;Estevam;Santa Inês;Santa Inês;Transportar materiais;215802;215828;Atendida;Jair
+109;02/10/2026;02/10/2026;11:25;17:10;PJY-9091;Romilson;Santa Inês;Jiquiriçá;Levar Veículo para revisão;79325;79433;Atendida;Adailton
+110;02/10/2026;02/10/2026;17:10;17:20;OZV-3088;;Santa Inês;Santa Inês;Buscar materiais;144049;144058;Atendida;Adailton
+111;04/10/2026;04/10/2026;07:27;11:48;PJY-9091;Estevam;Santa Inês;Santa Inês;A serviço da justiça eleitoral;79435;79487;Atendida;Jherenmi
+112;04/10/2026;04/10/2026;06:09;16:33;TKL-8F99;Jailson;Santa Inês;Cravolândia;A serviço da justiça eleitoral;76073;76210;Atendida;Jherenmi
+113;05/10/2026;05/10/2026;09:08;09:38;OZV-3088;Angelo;Santa Inês;Santa Inês;Buscar Materiais;144070;144078;Atendida;Jair
+114;06/10/2026;06/10/2026;08:15;08:30;OUY-2193;Estevam;Santa Inês;Santa Inês;Conduzir alunos ao hospital;240281;240289;Atendida;Adailton
+115;06/10/2026;06/10/2026;08:50;09:15;OUY-2193;Estevam;Santa Inês;Santa Inês;Conduzir alunos ao hospital;240243;240250;Atendida;Adailton
+116;06/10/2026;06/10/2026;23:26;00:23;OUY-2193;Raina;Santa Inês;Santa Inês;Conduzir alunos ao hospital;240281;240289;Atendida;Jheferson
+117;06/10/2026;06/10/2026;20:00;20:13;OUY-2193;Raina;Santa Inês;Santa Inês;Buscar Alunos;240271;240279;Atendida;Jheferson
+118;06/10/2026;09/10/2026;08:40;14:28;OUK-7475;Jailson;Santa Inês;Feira de santana;Revisão;138747;139228;Atendida;Adailton
+119;07/10/2026;07/10/2026;13:17;16:52;JOP-0773;Estevam;Santa Inês;Lagoa Queimada;Treinamento JEIF 2026;QUEBRADO;QUEBRADO;Atendida;Jherenmi
+120;07/10/2026;07/10/2026;15:50;16:29;PJY-9091;Estevam;Santa Inês;Santa Inês;Partiu IF;79501;79508;Atendida;Jherenmi
+121;08/10/2026;08/10/2026;08:07;17:10;TKL-8F99;Romilson;Santa Inês;Maracás;Divulgação Prosel EAD;76221;76458;Atendida;Jherenmi
+122;08/10/2026;08/10/2026;13:43;15:49;jrd-2214;Estevam;Santa Inês;Ubaíra;Buscar materiais diversos;83176;83233;Atendida;Jherenmi
+123;08/10/2026;08/10/2026;16:14;16:26;OUY-2193;Estevam;Santa Inês;Santa Inês;Partiu IF;240307;240313;Atendida;Jherenmi
+124;08/10/2026;08/10/2026;21:40;22:13;OUY-2193;Tamires;Santa Inês;Santa Inês;Levar aluno no hospital;240315;240324;Atendida;Carlos Miranda
+125;09/10/2026;09/10/2026;08:47;10:42;jrd-2214;Estevam;Santa Inês;Ubaíra;Buscar materiais diversos;83244;83318;Atendida;Jair
+126;09/10/2026;09/10/2026;16:27;16:46;OUY-2193;Renato;Santa Inês;Santa Inês;Partiu IF;240408;240416;Atendida;Jair
+127;09/10/2026;09/10/2026;16:27;16:46;PJY-9091;Romilson;Santa Inês;Santa Inês;Levar aluno ao hospital;79517;79526;Atendida;Jair
+128;10/10/2026;10/10/2026;21 00;22 30;OUY-2193;Tamires;Santa Inês;Santa Inês;Levar aluno ao hospital;240418;240426;Atendida;
+129;10/10/2026;10/10/2026;;;JRJ-9195;Estevam;Santa Inês;Amargosa;Visita técnica;;;Atendida;
+130;12/10/2026;15/10/2026;08:05;;JOP-0773;Estevam;Santa Inês;Salvador;PARTICIPAÇÃO  (CEB) DO IF BAIANO;1;520;Atendida;Jherenmi
+131;13/10/2026;13/10/2026;18:30;;JOA-1902;Jailson;Santa Inês;Santa Inês;Treinamento JEIF 2026;;;Reservada;
+132;13/10/2026;13/10/2026;;;TKL-8F99;André Queiroz;Santa Inês;Santa Inês;Buscar materiais;76464;76470;Atendida;
+133;13/10/2026;13/10/2026;;;PJY-9091;Jailson;Santa Inês;Santa Inês;Levar aluno ao hospital;79537;79547;Atendida;
+134;13/10/2026;13/10/2026;;;OUY-2193;Angelo;Santa Inês;Santa Inês;Abastecimento;240431;240440;Atendida;
+135;13/10/2026;13/10/2026;;;PJY-9091;Jailson;Santa Inês;Cravolandia;Buscar medicamento;79549;79574;Atendida;
+136;13/10/2026;13/10/2026;;;PJY-9091;Jailson;Santa Inês;Santa Inês;Correios;79577;79594;Atendida;
+137;13/10/2026;13/10/2026;;;jrd-2214;Ivo;Santa Inês;Santa Inês;Levar materiais Cuec;83341;83348;Atendida;
+138;13/10/2026;13/10/2026;;;TKL-8F99;Romilson;Santa Inês;Santa Inês;Abastecimento;76473;76479;Atendida;
+139;13/10/2026;13/10/2026;;;jrd-2214;Romilson;Santa Inês;Santa Inês;Buscar combustível;83352;83356;Atendida;
+140;13/10/2026;13/10/2026;;;jrd-2214;Ivo;Santa Inês;Ubaíra;Buscar materiais;83358;83403;Atendida;
+141;14/10/2026;14/10/2026;;;JRJ-9195;Jailson;Santa Inês;Ubaíra;Levar veiculo para manutenção;;;Atendida;
+142;14/10/2026;14/10/2026;11:59;;PJY-9091;Romilson;Santa Inês;Jequié;Devolvolução do veículo;79597;;Atendida;Jherenmi
+143;14/10/2026;14/10/2026;10:00;18:40;OUY-2193;Jailson;Santa Inês;Maracás;Divulgação Prosel EAD;240447;240802;Atendida;
+144;14/10/2026;16/10/2026;11:10;11:20;TKL-8F99;André Queiroz;Santa Inês;Itapetinga;Fiscalização de obras;76483;77369;Atendida;edmilson
+145;15/10/2026;15/10/2026;11:01;11:25;jrd-2214;Fabio;Santa Inês;Santa Inês;Buscar materiais;83431;83441;Atendida;edmilson
+146;16/10/2026;17/10/2026;10:32;08:00;OUY-2193;Romilson;Santa Inês;Ubaíra;Revisão;240879;241021;Atendida;Jherenmi
+147;19/10/2026;23/10/2026;07:40;16:20;OUK-7475;Jailson;Santa Inês;Guanambi;CEPEX/FAMIF;139320;140404;Atendida;Edmilson
+148;19/10/2026;23/10/2026;07:39;16:15;JRJ-9195;Estevam;Santa Inês;Guanambi;CEPEX/FAMIF;203850;204867;Atendida;Edmilson
+149;20/10/2026;20/10/2026;07:58;08:12;OUY-2193;Angelo;Santa Inês;Santa Inês;Levar aluno no hospital;241133;241141;Atendida;Jherenmi
+150;20/10/2026;20/10/2026;08:51;10:15;OUY-2193;Renato;Santa Inês;Santa Inês;Levar aluno na Sec. de Saúde;241143;241157;Atendida;Jherenmi
+151;20/10/2026;20/10/2026;;;TKL-8F99;Romilson;Santa Inês;Cravolândia;Conduzir alunos ao hospital;77374;77395;Atendida;
+152;21/10/2026;21/10/2026;;;JOP-0773;Jailson;Santa Inês;Lagoa Queimada;Treinamento JEIF 2026;;;Reservada;
+153;22/10/2026;22/10/2026;;;JKZ0155;Ivo;Santa Inês;Volta do Rio;Buscar mudas de capineira e capim para o gado;;;Atendida;
+154;22/10/2026;22/10/2026;07:05;17:53;TKL-8F99;Romilson;Santa Inês;Serrinha;EJA - Buscar Prof. Neila Reis;77405;77885;Atendida;edmilson
+155;22/10/2026;22/10/2026;;;OUY-2193;Angelo;Santa Inês;Lafaiete Coutinho!;Levar aluno;;;Atendida;
+156;22/10/2026;22/10/2026;;;TKL-8F99;Romilson;Santa Inês;Santa Inês;Abastecimento;;;Atendida;
+157;22/10/2026;22/10/2026;;;OUY-2193;Tamires;Santa Inês;Santa Inês;Levar aluno para o hospital;241367;241387;Atendida;
+158;23/10/2026;24/10/2026;18:02;10:05;TKL-8F99;Romilson;Santa Inês;Serrinha;EJA - Levar Prof. Neila Reis;77907;78438;Atendida;Ednaldo
+159;25/10/2026;25/10/2026;06:00;12:26;TKL-8F99;Jailson;Santa Inês;Cravolândia;A serviço da justiça eleitoral;78440;78493;Atendida;Jair
+160;25/10/2026;25/10/2026;07:09;10:30;OUY-2193;Estevam;Santa Inês;Cravolândia;A serviço da justiça eleitoral;144271;144318;Atendida;Jair
+161;25/10/2026;25/10/2026;18:00;;MFV-8819;André Queiroz;Santa Inês;Sr. Bonfim;Atividade de extensão;137870;;Atendida;Carlos
+162;29/10/2026;29/10/2026;11:30;11:40;TKL-8F99;Romilson;Santa Inês;Santa Inês;Posto de combustível;78495;78501;Atendida;Carlos
+163;29/10/2026;29/10/2026;14:40;15:08;JRH-2780;Romilson;Santa Inês;Santa Inês;Buscar materiais;160025;160033;Atendida;Carlos
+164;30/10/2026;30/10/2026;;;TKL-8F99;;Santa Inês;Jaguaquara;viagem a serviço da Administração;;;Atendida;
+165;31/10/2026;31/10/2026;;;JRJ-9195;Estevam;Santa Inês;Santa inês;Partiu IF;;;Reservada;
+166;03/11/2026;06/11/2026;06 00;16:45;OUK-7475;Jailson;Santa Inês;Sr. do Bonfim;Jogos dos Servidores de 03 a 06 de novembro 2026;140752;141899;Atendida;adailton
+167;03/11/2026;03/11/2026;10 10;;MFV-8819;André Queiroz;Santa Inês;Ubaíra;Buscar materiais;128905;128977;Atendida;adailton
+168;03/11/2026;03/11/2026;13 18;;JOA-1902;Estevam;Santa Inês;Santa Inês;Abastecimento;1;10;Atendida;adailton
+169;03/11/2026;03/11/2026;12 55;;jrd-2214;Estevam;Santa Inês;Santa Inês;Abastecimento;89638;89645;Atendida;adailton
+170;03/11/2026;03/11/2026;14 00;;JKZ0155;Estevam;Santa Inês;Santa Inês;Abastecimento;216020;216025;Atendida;adailton
+171;03/11/2026;03/11/2026;12 10;;OZV-3088;Estevam;Santa Inês;Santa Inês;Abastecimento;144343;144351;Atendida;adailton
+172;03/11/2026;03/11/2026;14 10;;jrd-2214;Nem;Santa Inês;Santa Inês;Buscar materiais;83648;83656;Atendida;adailton
+173;04/11/2026;04/11/2026;06 10;23:31;JRJ-9195;Estevam;Santa Inês;Salvador;Visita técnica no Parque Zoobotânico;1;612;Atendida;adailton
+174;04/11/2026;04/11/2026;06 13;;JOA-1902;André Queiroz;Santa Inês;Lajedo do Tabocal;Visita a Associação dos Remanecentes Quilombolas do Povoado de Peroba, município de Lajedo do Tabocal.;1;120;Reservada;adailton
+175;04/11/2026;04/11/2026;13 45;;OUY-2193;Clovinho;Santa Inês;Ubaíra;Componente curricular Estágio Supervisionado II – Ensino Fundamental II (regência) no semestre 2026.1;241513;241575;Reservada;adailton
+176;04/11/2026;04/11/2026;15 00;;OZV-3088;Angelo;Santa Inês;Ubaíra;Buscar Materiais;144367;144416;Reservada;adailton
+177;05/11/2026;05/11/2026;06:49;16:56;TKL-8F99;Estevam;Santa Inês;Serrinha;EJA - Buscar Prof. Neila Reis;78709;79223;Atendida;Allan
+178;05/11/2026;05/11/2026;10:52;13:37;MFV-8819;Hugo;Santa Inês;Ubaíra;Serviço bancário;138980;139025;Atendida;Allan
+179;05/11/2026;05/11/2026;22:21;22:51;OZV-3088;Raina;Santa Inês;Santa Inês;Levar aluno no hospital;144458;144467;Reservada;Carlos
+180;06/11/2026;06/11/2026;07:40;11:46;OZV-3088;Angelo;Santa Inês;Jiquiriçá;Levar aluno ao médico especialista;144459;144577;Reservada;Jair
+181;06/11/2026;06/11/2026;08:03;11:41;JOP-0773;Estevam;Santa Inês;Jaguaquara;Passeata Novembro Negro - IFBA Jaguaquara;1;72;Reservada;Jair
+182;06/11/2026;06/11/2026;17:03;23:48;TKL-8F99;Estevam;Santa Inês;Serrinha;EJA - Levar Prof. Neila Reis;79239;79716;Reservada;Jair
+183;06/11/2026;06/11/2026;06:04;15:55;JRJ-9195;André Queiroz;Santa Inês;Amargosa;Visita à fazenda BH em Amargosa com as turmas A e B da 2ª série de Agropecuária;205439;Quebrado;Atendida;Jair
+184;06/11/2026;06/11/2026;08:27;09:45;JKZ0155;Ivo;Santa Inês;Volta do Rio;Buscar capim;216050;216067;Atendida;Jair
+185;06/11/2026;06/11/2026;09:57;11:17;OUY-2193;Renato;Santa Inês;Santa Inês;Levar aluno no hospital;241604;241613;Atendida;Jair
+186;06/11/2026;06/11/2026;11:50;12:04;OZV-3088;Angelo;Santa Inês;Santa Inês;Buscar materiais;144579;144587;Atendida;Jair
+187;06/11/2026;06/11/2026;12:29;11:17;OUY-2193;Renato;Santa Inês;Santa Inês;Levar aluno no hospital;241615;241626;Atendida;Jair
+188;06/11/2026;06/11/2026;13:10;13:25;OUY-2193;Estevam;Santa Inês;Santa Inês;Abastecimento;241628;241638;Atendida;Jair
+189;06/11/2026;06/11/2026;13:34;13:47;TKL-8F99;Estevam;Santa Inês;Santa Inês;Correios;79233;79237;Atendida;Jair
+190;06/11/2026;06/11/2026;15:10;15:17;OZV-3088;Estevam;Santa Inês;Santa Inês;Abastecer;144589;144594;Atendida;Jair
+191;06/11/2026;06/11/2026;15:38;15:47;MFV-8819;Estevam;Santa Inês;Santa Inês;Partiu IF;139028;139034;Atendida;Jair
+192;06/11/2026;06/11/2026;17:03;19:00;OUK-7475;Jailson;Santa Inês;Mutuipe;Buscar alunos de viagem técnica em Mutuipe, pois, o outro onibus quebrou;141901;141998;Atendida;Jair
+193;08/11/2026;10/11/2026;10:55;18:13;OZV-3088;Clovinho;Santa Inês;Itapetinga;Deslocamento do docente Clóvis Costa dos Santos;144596;145284;Atendida;edmilson
+194;09/11/2026;20/11/2026;05 40;17:30;OUK-7475;Jailson;Santa Inês;Feira de Santana;Revisão do veículo;142000;142489;Atendida;Jair
+195;09/11/2026;09/11/2026;09:03;10:05;jrd-2214;Estevam;Santa Inês;Santa inês;Buscar materiais;83695;83748;Atendida;Jair
+196;09/11/2026;09/11/2026;10:07;10:39;OUY-2193;Angelo;Santa Inês;Santa Inês;Buscar materiais;241645;241654;Atendida;Jair
+197;09/11/2026;09/11/2026;14:50;17:19;OUY-2193;Angelo;Santa Inês;Ubaíra;Buscar materiais;241658;241708;Atendida;Jair
+198;09/11/2026;10/11/2026;12:10;16:09;jrd-2214;Estevam;Santa Inês;Ubaíra;Levar veiculo para manutenção;83750;83846;Atendida;Jair
+199;10/11/2026;10/11/2026;07:25;10:21;JOP-0773;Estevam;Santa Inês;Ubaíra;Buscar materiais;1;50;Atendida;Jherenmi
+200;11/11/2026;11/11/2026;14:00;15:00;OUY-2193;Estevam;Santa Inês;Ubaíra;Buscar materiais;241806;241874;Atendida;edmilson
+201;11/11/2026;11/11/2026;14:45;15:35;TKL-8F99;André Queiroz;Santa Inês;Ubaíra;Buscar materiais;79733;79777;Atendida;edmilson
+202;12/11/2026;12/11/2026;07:40;17:47;JRJ-9195;Estevam;Santa Inês;Cruz das Almas;Viagem Técnica para as turmas do 3º ano B para participação no DIA de PORTAS ABERTAS na EMBRAPA;1;10;Atendida;edmilson
+203;12/11/2026;12/11/2026;07:30;19:48;TKL-8F99;Professor Marcos;Santa Inês;Jiquiriçá;;79780;79937;Atendida;edmilson
+204;13/11/2026;13/11/2026;07:00;17:19;JRJ-9195;Estevam;Santa Inês;Amargosa;Visita técnica 2ªs séries de Zootecnia;1;160;Atendida;Allan
+205;13/11/2026;13/11/2026;06:39;15:00;TKL-8F99;Angelo;Santa Inês;Feira de Santana;Buscar Motorista do Onibus em Manutenção;79940;80325;Atendida;Allan
+206;13/11/2026;13/11/2026;13:12;15:38;MFV-8819;Antonio Santos;Santa Inês;Ubaíra;Buscar materiais;139037;139082;Atendida;Allan
+207;13/11/2026;13/11/2026;16:39;16:52;OUY-2193;Nem;Santa Inês;Santa Inês;Levar lanches do Partiu IF;242047;242055;Atendida;Allan
+208;14/11/2026;14/11/2026;06:40;20:18;JOP-0773;Estevam;Santa Inês;Vit. da Conquista;Visita técnica - IFBA Jaguaquara;1;600;Atendida;Allan
+209;16/11/2026;19/11/2026;06:37;17:55;JRH-2780;Jailson;Santa Inês;Valença Rio de janeiro;Buscar Materiais de Doações do IFRJ;160037;162729;Atendida;edmilson
+210;16/11/2026;16/11/2026;;;JOP-0773;Angelo;Santa Inês;Santa Inês;Conduzir alunos para aulas pratica na piscina;1;10;Atendida;
+211;16/11/2026;16/11/2026;;;OUK-7475;Estevam;Santa Inês;Santa Inês;Conduzir alunos para aulas pratica na piscina;1;10;Atendida;
+212;16/11/2026;16/11/2026;;;OUY-2193;Clovinho;Santa Inês;Jaguaquara;Componente curricular Estágio Supervisionado II – Ensino Fundamental II (regência) no semestre 2026.1;1;50;Atendida;
+213;16/11/2026;17/11/2026;17:40;08:31;TKL-8F99;Estevam;Santa Inês;Ubaíra;Buscar materiais;80340;80389;Atendida;Ednaldo
+214;17/11/2026;17/11/2026;08:11;08:18;JOP-0773;Angelo;Santa Inês;Santa Inês;Conduzir alunos para aulas pratica na piscina;1;10;Atendida;Allan
+215;17/11/2026;17/11/2026;11:12;11:29;JOP-0773;Angelo;Santa Inês;Santa Inês;Conduzir alunos para aulas pratica na piscina;1;10;Atendida;Allan
+216;17/11/2026;17/11/2026;09:12;09:34;JOP-0773;Estevam;Santa Inês;Santa Inês;Conduzir alunos para aulas pratica na piscina;1;10;Atendida;Allan
+217;17/11/2026;17/11/2026;12:01;17:18;OZV-3088;Clovinho;Santa Inês;Itapetinga;Deslocamento do docente Clóvis Costa dos Santos;145290;145991;Atendida;Jair Souza
+218;17/11/2026;17/11/2026;10:50;;JKZ0155;Estevam;Santa Inês;Mutuípe;Manutenção;1;50;Reservada;Allan
+219;17/11/2026;17/11/2026;11:59;14:19;TKL-8F99;André Queiroz;Santa Inês;Mutuípe;Buscar motorista que levou D20 para manutenção;80401;80493;Atendida;Allan
+220;17/11/2026;17/11/2026;13:41;15:50;MFV-8819;Antonio Santos;Santa Inês;Ubaíra;Participar de uma reunião Prosel EAD  com a Secretaria de Educação;139085;139130;Atendida;Allan
+221;18/11/2026;18/11/2026;06:03;23:29;JRJ-9195;Estevam;Santa Inês;Salvador;Visita técnica no Parque Zoobotânico;1;612;Atendida;Jair Souza
+222;18/11/2026;18/11/2026;06:00;18:44;TKL-8F99;Prof. Valdiney;Santa Inês;;Visita Técnica;80515;80850;Atendida;Jair Souza
+223;18/11/2026;18/11/2026;06:13;18:44;OUY-2193;Jefferson;Santa Inês;;Visita técnica;146003;146381;Atendida;Jair Souza
+224;18/11/2026;18/11/2026;06:30;14:15;MFV-8819;Carlos Magno;Santa Inês;Jaguaquara;Viagem extesão  Jaguaquara;139139;139212;Atendida;Jair Souza
+225;19/11/2026;19/11/2026;;;JOP-0773;Estevam;Santa Inês;Santa Inês;Buscar materiais;1;10;Atendida;
+226;19/11/2026;19/11/2026;;;jrd-2214;Estevam;Santa Inês;Ubaíra;Buscar materiais;1;10;Atendida;
+227;20/11/2026;20/11/2026;06:15;;TKL-8F99;Angelo;Santa Inês;Feira de Santana;Levar o motorista para buscar o onibus que está em manutenção;1;400;Atendida;ADAILTON
+228;22/11/2026;28/11/2026;06 30;19:10;OUK-7475;Jailson;Santa Inês;Teixeira de Freitas;JEIF;142491;144035;Atendida;ADAILTON
+229;22/11/2026;28/11/2026;12 55;12:18;MFV-8819;André Queiroz;Santa Inês;Sr. do Bonfim;Participar de aulas de mestrado;139224;141137;Atendida;ADAILTON
+230;22/11/2026;24/11/2026;12 30;17:19;OUY-2193;Clovinho;Santa Inês;Itapetinga;A serviço do Campus Itapetinga;146405;147112;Atendida;ADAILTON
+231;22/11/2026;28/11/2026;06 38;19:35;TKL-8F99;Noel;Santa Inês;Teixeira de Freitas;JEIF;81291;82922;Atendida;ADAILTON
+232;23/11/2026;23/11/2026;;;OUY-2193;Angelo;Santa Inês;Mutuípe;Buscar materiais;1;200;Atendida;
+233;23/11/2026;23/11/2026;13:45;16:00;JOP-0773;Estevam;Santa Inês;Santa Inês;Visita técnica ao Assentamento São Paulinho;1;10;Atendida;EDMILSON
+234;23/11/2026;23/11/2026;;;OUY-2193;Renato;Santa Inês;Santa Inês;Conduzir alunos;1;10;Atendida;
+235;24/11/2026;24/11/2026;10:42;11:12;JOP-0773;Estevam;Santa Inês;Santa Inês;Buscar materiais nos correios;1;10;Atendida;Allan
+236;24/11/2026;24/11/2026;12:54;15:35;jrd-2214;Estevam;Santa Inês;Ubaíra;Buscar materiais;84017;84067;Atendida;Allan
+237;24/11/2026;24/11/2026;14:28;18:00;OUY-2193;Angelo;Santa Inês;Irajuba;Resolver situação de alunos;242272;242422;Atendida;Allan
+238;25/11/2026;25/11/2026;06:15;15:18;JOP-0773;Estevam;Santa Inês;Lajedo do Tabocal;Visita a Associação dos Remanecentes Quilombolas do Povoado de Peroba, município de Lajedo do Tabocal.;1;250;Atendida;Allan
+239;25/11/2026;25/11/2026;06:15;15:12;OZV-3088;Nelson;Santa Inês;Lajedo do Tabocal;Visita a Associação dos Remanecentes Quilombolas do Povoado de Peroba, município de Lajedo do Tabocal.;147115;147342;Atendida;Allan
+240;25/11/2026;25/11/2026;15:07;15:17;jrd-2214;Nem;Santa Inês;Santa Inês;Buscar materiais;84090;84097;Atendida;Allan
+241;26/11/2026;26/11/2026;09:14;10:46;OUY-2193;Estevam;Santa Inês;Jaguaquara;Buscar peças para a F1000;242571;242672;Atendida;Jair
+242;26/11/2026;26/11/2026;13:11;14:28;jrd-2214;Estevam;Santa Inês;Ubaíra;Levar Mecanico;84113;84160;Atendida;Jair
+243;28/11/2026;28/11/2026;05:25;23:54;JRJ-9195;Estevam;Santa Inês;Salvador;viagem técnica para Salvador em 28/11 com as turmas dos 2 anos G e H;1;600;Atendida;Jefheson
+244;30/11/2026;30/11/2026;14:14;17:32;JOP-0773;André Queiroz;Santa Inês;Lagoa queimada;Fazenda Paulo;1;20;Atendida;Jair
+245;01/12/2026;01/12/2026;;;jrd-2214;Jailson;Santa Ines;Ubaíra;Buscar materiais;;;Atendida;
+246;01/12/2026;01/12/2026;;;TKL-8F99;Jailson;Santa Ines;Ubaíra;Levar aluno no povoado de Serraria II;;;Atendida;
+247;02/12/2026;02/12/2026;;;TKL-8F99;Jailson;Santa Inês;Ubaíra;Buscar materiais;;;Reservada;
+248;02/12/2026;02/12/2026;;;jrd-2214;Nem;Santa Inês;Santa Inês;Buscar materiais;;;Reservada;
+249;03/12/2026;03/12/2026;;;JRJ-9195;Estevam;Santa Inês;Cachoeira;Viagem TCI I 03 a 06/12;QUEBRADO;;Reservada;
+250;04/12/2026;04/12/2026;10:40;11:00;OUY-2193;Angelo;Santa Inês;Santa Inês;Abastecimento;242858;242867;Atendida;Jair
+251;04/12/2026;04/12/2026;09:30;13:14;JRH-2780;Jailson;Santa Inês;Itaquara;Buscar cascalho branco;162735;162834;Atendida;Jair
+252;04/12/2026;04/12/2026;15:28;17:01;OUY-2193;Angelo;Santa Ines;Jaguaquara;Buscar materiais na Ceasa;242890;242972;Atendida;Jair
+253;05/12/2026;05/12/2026;05:30;23:48;OUK-7475;Jailson;Santa Inês;Salvador;Técnica para Salvador em 05/12/2026 com os 2ºs anos C e D;144650;145258;Atendida;edmilson
+254;05/12/2026;05/12/2026;05:30;23:29;TKL-8F99;Cicero;Santa Inês;Salvador;Técnica para Salvador em 05/12/2026 com os 2ºs anos C e D;1;100;Atendida;edmilson
+255;07/12/2026;07/12/2026;09:38;11:31;OZV-3088;Angelo;Santa Inês;Ubaíra;Buscar materiais;148177;148229;Atendida;Jair
+256;08/12/2026;08/12/2026;01:00;13 25;TKL-8F99;Jailson;Santa Inês;Jequié;Buscar palestrantes;83312;83496;Atendida;Carlos Miranda
+257;08/12/2026;08/12/2026;;;JRH-2780;Estevam;Santa Inês;Ubaíra;Buscar materiais;;;Atendida;
+258;09/12/2026;09/12/2026;06 30;;TKL-8F99;Jailson;Santa Inês;Jiquiriçá;Buscar alunos do JAIF;83498;;Atendida;adailton
+259;09/12/2026;12/12/2026;07:55;14:31;OUK-7475;Jailson;Santa Inês;Itapetinga;Jaif Itapetinga (08 a 12/12);145903;146661;Atendida;Adailton
+260;10/12/2026;10/12/2026;;;JRJ-9195;Estevam;Santa Inês;Santa Inês;Conduzir alunos do partiu IF;;;Atendida;
+261;10/12/2026;10/12/2026;;;JRH-2780;Estevam;Santa Inês;Ubaíra;Buscar materiais;;;Atendida;
+262;11/12/2026;11/12/2026;07:23;19:20;JOA-1902;Estevam;Santa Inês;Mutuípe;Viagem  IV turma da PGEJA para visita técnica à Comunidade das Duas Barras do Fojo;Quebrado;Quebrado;Reservada;Jair
+263;11/12/2026;11/12/2026;;;TKL-8F99;André Queiroz;Santa Inês;Brejões;Levar aluno em Brejões;;;Reservada;
+264;14/12/2026;14/12/2026;06:10;;JOA-1902;Estevam;Santa Inês;Santo Antonio de Jesus;Levar veiculo para manutenção;quebrado;quebrado;Atendida;edmilson
+265;14/12/2026;14/12/2026;04:20;;TKL-8F99;Jailson;Santa Inês;Feira de Santana;Buscar materiais;83710;84148;Atendida;jefheson
+266;14/12/2026;16/12/2026;19:13;05:14;TKL-8F99;Estevam;Santa Inês;Salvador;Conduzir diretora para reunião do Codir 15 a 16 de dezembro (saida 14 a noite);84277;84853;Atendida;Jherenmi
+267;14/12/2026;15/12/2026;14:30;06:02;JOP-0773;Jailson;Santa Inês;Ubaíra;Duas propriedades rurais na localidade de Jenipapo;quebrado;quebrado;Atendida;edmilson
+268;14/12/2026;14/12/2026;11:25;;OUY-2193;Argeu;Santa Inês;Santa Inês;Buscar colmeia de abelhas;243251;243262;Atendida;edmilson
+269;14/12/2026;14/12/2026;12:55;18:30;TKL-8F99;Carlos Magno;Santa Inês;Barra do Fojo;Reunião;84150;84275;Reservada;edmilson
+270;15/12/2026;15/12/2026;06:00;20:38;JOA-1902;Jailson;Santa Inês;Cachoeira;Viagem Técnica_3º Informática (22 discentes e 3 docentes);Quebrado;Quebrado;Atendida;Alan
+271;15/12/2026;15/12/2026;13:53;14:09;OZV-3088;Romilson;Santa Inês;Santa Inês;Serviço de correios;148793;148801;Reservada;Allan
+272;15/12/2026;15/12/2026;08:02;08:10;JOP-0773;Angelo;Santa Inês;Santa Inês;Transportar alunos para aulas em piscina (prof. Rodrigo);quebrado;quebrado;Atendida;Allan
+273;16/12/2026;17/12/2026;06:05;;JOP-0773;Estevam;Santa Inês;Praia do Forte;Zoologia dos Vertebrados - Francisco Sampaio;Quebrado;;Reservada;Jair
+274;16/12/2026;16/12/2026;10:42;17:10;OZV-3088;Fabio;Santa Inês;Mutuípe;Buscar colméia de abelhas;243284;243401;Atendida;Jair
+275;16/12/2026;16/12/2026;16:15;16:40;jrd-2214;Nem;Santa Inês;Santa Inês;Levar materiais para o centro de cultura;84563;84572;Reservada;Jair
+276;16/12/2026;16/12/2026;18:55;23:20;OUK-7475;Jailson;Santa Inês;Santa Inês;Transportar alunos para aulas da saudade (16:30);146664;146672;Reservada;carlos antonio
+277;16/12/2026;17/12/2026;23:35;01:30;OUK-7475;Jailson;Santa Inês;Mutuipe;Transportar alunos que participaram da aula da saudade;146685;146776;Reservada;carlos antonio
+278;18/12/2026;18/12/2026;;;OUY-2193;Estevam;Santa Inês;Ubaíra;Transportar aluno;;;Reservada;
+279;18/12/2026;18/12/2026;;;TKL-8F99;Jailson;Santa Inês;Marcionilio Souza;Transportar aluno;;;Reservada;
+280;21/12/2026;21/12/2026;10:15;17:50;TKL-8F99;Romilson;Santa Inês;Santo Estevam;Buscar Cameras de seguança;85261;85552;Atendida;Jair
+281;22/12/2026;22/12/2026;09:35;11:40;TKL-8F99;Estevam;Santa Inês;Ubaíra;Buscar materiais;85558;85605;Reservada;edmilson

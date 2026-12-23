@@ -1,0 +1,11 @@
+/dist/
+
+# Compiled Delphi output
+*.dcu
+*.exe
+*.~*
+*.bak
+
+# Local database and backups
+Delphi7/dados/*.mdb
+Delphi7/backup/
