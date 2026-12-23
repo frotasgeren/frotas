@@ -63,6 +63,13 @@ identidade e categoria de habilitação; oficinas podem ter dois telefones.
 Viagens registram execução, carga, receita e observações. Despesas podem ser
 associadas a uma viagem e guardar o número interno PRIME para conferência.
 
+Nos formulários, cada rótulo aparece acima do respectivo campo. No cadastro de
+veículos, **Selecionar imagem** aceita JPG, JPEG e BMP; a foto é exibida em
+miniatura proporcional na lista e em uma prévia no formulário. Os arquivos
+ficam na pasta `veiculos` ao lado do banco Access, associados ao ID do veículo.
+Em banco compartilhado, conceda aos usuários permissão de leitura e gravação
+nessa pasta também.
+
 O custo por quilômetro é despesas e manutenção divididas pela quilometragem
 válida no período. Ao salvar execução com odômetros válidos, o odômetro do
 veículo avança para o maior km final registrado. Para detalhes do cálculo de

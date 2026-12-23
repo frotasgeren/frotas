@@ -65,10 +65,45 @@ begin
 end;
 
 procedure Backup(const Destino: string);
+var
+  Busca: TSearchRec;
+  OrigemFotos, DestinoFotos, Extensao: string;
+  Encontrado: Integer;
 begin
   ForceDirectories(ExtractFilePath(Destino));
   if not CopyFile(PChar(Banco), PChar(Destino), False) then
     raise Exception.Create('Não foi possível copiar o banco.');
+  OrigemFotos := ExtractFilePath(Banco);
+  if OrigemFotos = '' then OrigemFotos := Pasta;
+  if OrigemFotos[Length(OrigemFotos)] <> '\' then
+    OrigemFotos := OrigemFotos + '\';
+  OrigemFotos := OrigemFotos + 'veiculos\';
+  if not DirectoryExists(OrigemFotos) then Exit;
+  DestinoFotos := ChangeFileExt(Destino, '') + '_veiculos\';
+  if not ForceDirectories(DestinoFotos) and not DirectoryExists(DestinoFotos) then
+    raise Exception.Create('Nï¿½o foi possï¿½vel criar a pasta de fotos do backup.');
+  Encontrado := FindFirst(OrigemFotos + '*.*', faAnyFile, Busca);
+  if Encontrado = 2 then Exit;
+  if Encontrado <> 0 then
+    raise Exception.Create('Nï¿½o foi possï¿½vel listar as fotos para backup: ' +
+      SysErrorMessage(Encontrado));
+  try
+    repeat
+      if ((Busca.Attr and faDirectory) = 0) then
+      begin
+        Extensao := AnsiLowerCase(ExtractFileExt(Busca.Name));
+        if (Extensao = '.jpg') or (Extensao = '.jpeg') or
+          (Extensao = '.bmp') then
+          if not CopyFile(PChar(OrigemFotos + Busca.Name),
+            PChar(DestinoFotos + Busca.Name), False) then
+            raise Exception.Create('Nï¿½o foi possï¿½vel copiar a foto ' +
+              Busca.Name + ' para o backup.');
+      end;
+      Encontrado := FindNext(Busca);
+    until Encontrado <> 0;
+  finally
+    FindClose(Busca);
+  end;
 end;
 
 function Cortar(var S: string; Sep: Char): string;

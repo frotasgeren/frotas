@@ -21,7 +21,8 @@ rm -f "$ARCHIVE"
 (
   cd "$PROJECT"
   zip -qr "$ARCHIVE" . \
-    -x 'backup/*' '*/backup/*' 'frotas.mdb' '*/frotas.mdb' \
+    -x 'backup/*' '*/backup/*' 'veiculos/*' '*/veiculos/*' \
+    'frotas.mdb' '*/frotas.mdb' \
     '*.dcu' '*.exe' '*.~*' '*.bak'
 )
 

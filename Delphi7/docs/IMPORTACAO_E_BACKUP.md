@@ -35,7 +35,9 @@ ordem ou tipo de dados, nem importe um CSV arbitrário como exportação PRIME.
 
 O sistema cria backup automático diário ao iniciar e oferece a ação **Backup**
 para uma cópia manual. Os arquivos ficam em `dados\backup\`. Armazene as cópias
-em local protegido e confira periodicamente se podem ser abertas.
+em local protegido e confira periodicamente se podem ser abertas. As fotos
+associadas aos veículos são copiadas para uma pasta com o mesmo nome do backup
+e o sufixo `_veiculos`; mantenha essa pasta junto ao arquivo `.mdb`.
 
-O ZIP de distribuição não contém o banco nem os backups. Para testar uma
-restauração, use uma cópia do banco, nunca a única cópia operacional.
+O ZIP de distribuição não contém o banco, as fotos nem os backups. Para testar
+uma restauração, use uma cópia do banco, nunca a única cópia operacional.

@@ -16,6 +16,12 @@ type
     RecordList: TListBox;
     ListHeading: TLabel;
     FieldPanel: TScrollBox;
+    VehicleImages: TImageList;
+    VehicleImageIndexes: TStringList;
+    PhotoPreview: TImage;
+    BPhoto, BRemovePhoto: TButton;
+    PendingPhoto: string;
+    PhotoChanged, PhotoWarningShown: Boolean;
     PasswordEdit: TEdit;
     IDs: TStringList;
     ListDetails: TStringList;
@@ -28,8 +34,8 @@ type
     procedure Build; virtual;
   private
     procedure CreateEditors;
-    procedure CreateFieldEditor(F: TField; Y, EditorWidth,
-      ControlWidth: Integer; var C: TWinControl; var H: Integer);
+    procedure CreateFieldEditor(F: TField; Y, EditorWidth: Integer;
+      var C: TWinControl; var H: Integer);
     function IsComboField(const FieldName: string): Boolean;
     procedure AddOptions(C: TComboBox; const FieldName: string);
     procedure AddTableOptions(C: TComboBox; TableIndex: Integer; const FieldName: string);
@@ -40,6 +46,14 @@ type
       Rect: TRect; State: TOwnerDrawState);
     procedure LoadRecord;
     procedure ClearEditors;
+    function VehiclePhotoFolder: string;
+    function VehiclePhotoPath(const ID: string): string;
+    function AddVehicleThumbnail(const ID: string): Integer;
+    procedure LoadVehiclePhoto(const ID: string);
+    procedure SelectVehiclePhoto(Sender: TObject);
+    procedure RemoveVehiclePhoto(Sender: TObject);
+    procedure SaveVehiclePhoto(const ID: string);
+    procedure DeleteVehiclePhoto(const ID: string);
     procedure SetEditing(Value: Boolean);
     procedure SaveEditorValue(F: TField; C: TWinControl);
     function CanEditRecord: Boolean;
@@ -68,6 +82,8 @@ type
 procedure AbrirTabela(AFormClass: TFrmCadastroClass; ATab: Integer);
 
 implementation
+uses JPEG;
+
 var
   DIni, DFim: TDateTime;
   PeriodoAtivo: Boolean;
@@ -286,8 +302,8 @@ begin
     (FieldName = 'Combustivel');
 end;
 
-procedure TFrmCadastroBase.CreateFieldEditor(F: TField; Y, EditorWidth,
-  ControlWidth: Integer; var C: TWinControl; var H: Integer);
+procedure TFrmCadastroBase.CreateFieldEditor(F: TField; Y, EditorWidth: Integer;
+  var C: TWinControl; var H: Integer);
 var
   Combo: TComboBox;
   Picker: TDateTimePicker;
@@ -300,52 +316,81 @@ begin
     Picker.Parent := FieldPanel;
     Picker.ShowCheckbox := True;
     Picker.Checked := False;
-    Picker.SetBounds(190, Y, 185, 24);
+    Picker.SetBounds(18, Y, EditorWidth, 27);
     C := Picker;
-    H := 36;
+    H := 64;
   end
   else if IsComboField(F.FieldName) then
   begin
     Combo := TComboBox.Create(Self);
     Combo.Parent := FieldPanel;
-    Combo.SetBounds(190, Y, ControlWidth, 24);
+    Combo.SetBounds(18, Y, EditorWidth, 27);
     AddOptions(Combo, F.FieldName);
     C := Combo;
-    H := 36;
+    H := 64;
   end
   else if (F.FieldName = 'Motivo') or (F.FieldName = 'Observacoes') then
   begin
     Memo := TMemo.Create(Self);
     Memo.Parent := FieldPanel;
     Memo.ScrollBars := ssVertical;
-    Memo.SetBounds(190, Y, EditorWidth, 58);
+    Memo.SetBounds(18, Y, EditorWidth, 84);
     C := Memo;
-    H := 68;
+    H := 122;
   end
   else
   begin
     Edit := TEdit.Create(Self);
     Edit.Parent := FieldPanel;
-    Edit.SetBounds(190, Y, ControlWidth, 24);
+    Edit.SetBounds(18, Y, EditorWidth, 27);
     if F is TStringField then Edit.MaxLength := TStringField(F).Size;
     C := Edit;
-    H := 36;
+    H := 64;
   end;
+  C.Font.Name := 'Tahoma';
+  C.Font.Size := 9;
+  C.Anchors := [akLeft, akTop, akRight];
 end;
 
 procedure TFrmCadastroBase.CreateEditors;
 var
-  I, Y, H, EditorWidth, ControlWidth: Integer;
+  I, Y, H, EditorWidth: Integer;
   F: TField;
-  L: TLabel;
+  L, FotoInfo: TLabel;
   C: TWinControl;
+  FotoPainel: TPanel;
 begin
-  EditorWidth := ClientWidth - RecordList.Parent.Width - 205;
+  EditorWidth := ClientWidth - RecordList.Parent.Width - 36;
   if EditorWidth < 220 then EditorWidth := 220;
-  ControlWidth := EditorWidth;
-  if ControlWidth > 330 then ControlWidth := 330;
+  Y := 18;
+  if Tab = 0 then
+  begin
+    FotoPainel := TPanel.Create(Self);
+    FotoPainel.Parent := FieldPanel;
+    FotoPainel.SetBounds(18, Y, EditorWidth, 100);
+    FotoPainel.Anchors := [akLeft, akTop, akRight];
+    FotoPainel.BevelOuter := bvLowered;
+    FotoPainel.Color := RGB(244, 246, 244);
+    PhotoPreview := TImage.Create(Self);
+    PhotoPreview.Parent := FotoPainel;
+    PhotoPreview.SetBounds(8, 8, 112, 82);
+    PhotoPreview.Proportional := True;
+    PhotoPreview.Stretch := True;
+    PhotoPreview.Center := True;
+    BPhoto := Botao(Self, FotoPainel, 'Selecionar imagem',
+      132, 15, 150, 30, SelectVehiclePhoto);
+    BRemovePhoto := Botao(Self, FotoPainel, 'Remover imagem',
+      132, 53, 150, 30, RemoveVehiclePhoto);
+    FotoInfo := TLabel.Create(Self);
+    FotoInfo.Parent := FotoPainel;
+    FotoInfo.Caption := 'JPG, JPEG ou BMP';
+    FotoInfo.Font.Name := 'Tahoma';
+    FotoInfo.Font.Size := 8;
+    FotoInfo.Font.Color := clGray;
+    FotoInfo.SetBounds(296, 21, 180, 18);
+    Y := 138;
+  end;
   SetLength(Editors, T[Tab].FieldCount);
-  Y := 8;
   for I := 0 to T[Tab].FieldCount-1 do
   begin
     F := T[Tab].Fields[I];
@@ -353,8 +398,13 @@ begin
     L := TLabel.Create(Self);
     L.Parent := FieldPanel;
     L.Caption := RotuloCampo(Tab, F.FieldName);
-    L.SetBounds(8, Y+4, 178, 18);
-    CreateFieldEditor(F, Y, EditorWidth, ControlWidth, C, H);
+    L.Font.Name := 'Tahoma';
+    L.Font.Size := 9;
+    L.Font.Style := [fsBold];
+    L.Font.Color := RGB(49, 92, 70);
+    L.SetBounds(18, Y, EditorWidth, 18);
+    L.Anchors := [akLeft, akTop, akRight];
+    CreateFieldEditor(F, Y + 24, EditorWidth, C, H);
     Editors[I] := C;
     Inc(Y, H);
   end;
@@ -368,6 +418,9 @@ var
 begin
   PeriodoAtivo := False;
   Curso := '';
+  PendingPhoto := '';
+  PhotoChanged := False;
+  PhotoWarningShown := False;
   Caption := Nomes[Tab];
   Position := poScreenCenter;
   BorderStyle := bsSizeable;
@@ -504,6 +557,14 @@ begin
   RecordList.Font.Name := 'Tahoma';
   RecordList.Style := lbOwnerDrawFixed;
   RecordList.ItemHeight := 54;
+  if Tab = 0 then
+  begin
+    RecordList.ItemHeight := 68;
+    VehicleImages := TImageList.Create(Self);
+    VehicleImages.Width := 52;
+    VehicleImages.Height := 42;
+    VehicleImageIndexes := TStringList.Create;
+  end;
   RecordList.OnDrawItem := DrawRecordItem;
   RecordList.OnClick := SelectRecord;
   IDs := TStringList.Create;
@@ -561,13 +622,236 @@ begin
   RefreshList;
 end;
 
+function TFrmCadastroBase.VehiclePhotoFolder: string;
+begin
+  Result := ExtractFilePath(Banco);
+  if Result = '' then Result := Pasta;
+  if Result[Length(Result)] <> '\' then Result := Result + '\';
+  Result := Result + 'veiculos\';
+end;
+
+function TFrmCadastroBase.VehiclePhotoPath(const ID: string): string;
+const
+  Extensoes: array[0..2] of string = ('.jpg', '.jpeg', '.bmp');
+var
+  I: Integer;
+  Caminho: string;
+begin
+  Result := '';
+  for I := Low(Extensoes) to High(Extensoes) do
+  begin
+    Caminho := VehiclePhotoFolder + ID + Extensoes[I];
+    if FileExists(Caminho) then
+    begin
+      Result := Caminho;
+      Exit;
+    end;
+  end;
+end;
+
+function TFrmCadastroBase.AddVehicleThumbnail(const ID: string): Integer;
+var
+  Foto: TPicture;
+  Miniatura: TBitmap;
+  Retangulo: TRect;
+  Largura, Altura: Integer;
+  Caminho: string;
+begin
+  Result := -1;
+  Caminho := VehiclePhotoPath(ID);
+  if Caminho = '' then Exit;
+  Foto := TPicture.Create;
+  Miniatura := TBitmap.Create;
+  try
+    try
+      Foto.LoadFromFile(Caminho);
+      if (Foto.Graphic = nil) or (Foto.Width <= 0) or (Foto.Height <= 0) then
+        raise Exception.Create('A imagem n' + #227 + 'o possui dimens' +
+          #245 + 'es v' + #225 + 'lidas.');
+      Miniatura.Width := VehicleImages.Width;
+      Miniatura.Height := VehicleImages.Height;
+      Miniatura.PixelFormat := pf24bit;
+      Miniatura.Canvas.Brush.Color := clWhite;
+      Miniatura.Canvas.FillRect(Rect(0, 0, Miniatura.Width, Miniatura.Height));
+      if Foto.Width / Foto.Height > Miniatura.Width / Miniatura.Height then
+      begin
+        Largura := Miniatura.Width;
+        Altura := Round(Miniatura.Width * (Foto.Height / Foto.Width));
+      end
+      else
+      begin
+        Altura := Miniatura.Height;
+        Largura := Round(Miniatura.Height * (Foto.Width / Foto.Height));
+      end;
+      if Largura < 1 then Largura := 1;
+      if Altura < 1 then Altura := 1;
+      Retangulo := Rect((Miniatura.Width - Largura) div 2,
+        (Miniatura.Height - Altura) div 2,
+        (Miniatura.Width + Largura) div 2,
+        (Miniatura.Height + Altura) div 2);
+      Miniatura.Canvas.StretchDraw(Retangulo, Foto.Graphic);
+      Result := VehicleImages.Add(Miniatura, nil);
+    except
+      on E: Exception do
+      begin
+        if not PhotoWarningShown then
+        begin
+          ShowMessage('N' + #227 + 'o foi poss' + #237 +
+            'vel carregar a imagem do ve' + #237 + 'culo "' +
+            ID + '": ' + E.Message);
+          PhotoWarningShown := True;
+        end;
+      end;
+    end;
+  finally
+    Miniatura.Free;
+    Foto.Free;
+  end;
+end;
+
+procedure TFrmCadastroBase.LoadVehiclePhoto(const ID: string);
+var
+  Caminho: string;
+begin
+  PendingPhoto := VehiclePhotoPath(ID);
+  PhotoChanged := False;
+  if PhotoPreview = nil then Exit;
+  PhotoPreview.Picture.Clear;
+  if PendingPhoto = '' then Exit;
+  try
+    PhotoPreview.Picture.LoadFromFile(PendingPhoto);
+  except
+    on E: Exception do
+    begin
+      Caminho := PendingPhoto;
+      PendingPhoto := '';
+      if not PhotoWarningShown then
+      begin
+        ShowMessage('N' + #227 + 'o foi poss' + #237 +
+          'vel abrir a imagem "' + Caminho + '": ' + E.Message);
+        PhotoWarningShown := True;
+      end;
+    end;
+  end;
+end;
+
+procedure TFrmCadastroBase.SelectVehiclePhoto(Sender: TObject);
+var
+  Dialogo: TOpenDialog;
+  Foto: TPicture;
+begin
+  Dialogo := TOpenDialog.Create(Self);
+  Foto := TPicture.Create;
+  try
+    Dialogo.Title := 'Selecionar imagem do ve' + #237 + 'culo';
+    Dialogo.Filter := 'Imagens JPG, JPEG ou BMP|*.jpg;*.jpeg;*.bmp|' +
+      'JPEG|*.jpg;*.jpeg|Bitmap|*.bmp';
+    Dialogo.Options := [ofFileMustExist, ofPathMustExist];
+    if PendingPhoto <> '' then Dialogo.FileName := PendingPhoto;
+    if not Dialogo.Execute then Exit;
+    try
+      Foto.LoadFromFile(Dialogo.FileName);
+      if (Foto.Graphic = nil) or (Foto.Width <= 0) or (Foto.Height <= 0) then
+        raise Exception.Create('O arquivo n' + #227 + 'o cont' + #233 +
+          'm uma imagem v' + #225 + 'lida.');
+    except
+      on E: Exception do
+      begin
+        ShowMessage('N' + #227 + 'o foi poss' + #237 +
+          'vel abrir a imagem selecionada: ' + E.Message);
+        Exit;
+      end;
+    end;
+    PendingPhoto := Dialogo.FileName;
+    PhotoChanged := True;
+    PhotoPreview.Picture.Assign(Foto);
+  finally
+    Foto.Free;
+    Dialogo.Free;
+  end;
+end;
+
+procedure TFrmCadastroBase.RemoveVehiclePhoto(Sender: TObject);
+begin
+  PendingPhoto := '';
+  PhotoChanged := True;
+  if PhotoPreview <> nil then PhotoPreview.Picture.Clear;
+end;
+
+procedure TFrmCadastroBase.DeleteVehiclePhoto(const ID: string);
+const
+  Extensoes: array[0..2] of string = ('.jpg', '.jpeg', '.bmp');
+var
+  I: Integer;
+  Caminho: string;
+begin
+  for I := Low(Extensoes) to High(Extensoes) do
+  begin
+    Caminho := VehiclePhotoFolder + ID + Extensoes[I];
+    if FileExists(Caminho) and not SysUtils.DeleteFile(Caminho) then
+      raise Exception.Create('N' + #227 + 'o foi poss' + #237 +
+        'vel apagar a imagem ' + Caminho);
+  end;
+end;
+
+procedure TFrmCadastroBase.SaveVehiclePhoto(const ID: string);
+const
+  Extensoes: array[0..2] of string = ('.jpg', '.jpeg', '.bmp');
+var
+  I: Integer;
+  Extensao, PastaFotos, Destino, Caminho: string;
+begin
+  if not PhotoChanged then Exit;
+  if ID = '' then
+    raise Exception.Create('O ve' + #237 + 'culo precisa ser salvo antes da imagem.');
+  if PendingPhoto = '' then
+  begin
+    DeleteVehiclePhoto(ID);
+    PhotoChanged := False;
+    Exit;
+  end;
+  if not FileExists(PendingPhoto) then
+    raise Exception.Create('A imagem selecionada n' + #227 + 'o foi encontrada.');
+  Extensao := AnsiLowerCase(ExtractFileExt(PendingPhoto));
+  if (Extensao <> '.jpg') and (Extensao <> '.jpeg') and
+    (Extensao <> '.bmp') then
+    raise Exception.Create('Formato de imagem n' + #227 + 'o suportado.');
+  PastaFotos := VehiclePhotoFolder;
+  if not ForceDirectories(PastaFotos) and not DirectoryExists(PastaFotos) then
+    raise Exception.Create('N' + #227 + 'o foi poss' + #237 +
+      'vel criar a pasta de imagens.');
+  Destino := PastaFotos + ID + Extensao;
+  if AnsiCompareText(ExpandFileName(PendingPhoto),
+    ExpandFileName(Destino)) <> 0 then
+  begin
+    if not CopyFile(PChar(PendingPhoto), PChar(Destino), False) then
+      raise Exception.Create('N' + #227 + 'o foi poss' + #237 +
+        'vel copiar a imagem selecionada.');
+  end;
+  for I := Low(Extensoes) to High(Extensoes) do
+  begin
+    Caminho := PastaFotos + ID + Extensoes[I];
+    if (AnsiCompareText(Caminho, Destino) <> 0) and FileExists(Caminho) and
+      not SysUtils.DeleteFile(Caminho) then
+      raise Exception.Create('A imagem anterior n' + #227 +
+        'o pode ser substitu' + #237 + 'da: ' + Caminho);
+  end;
+  PendingPhoto := Destino;
+  PhotoChanged := False;
+end;
+
 procedure TFrmCadastroBase.RefreshList;
 var
   I: Integer;
   D: TDataSet;
-  S, CurrentSearch: string;
+  S, CurrentSearch, VehicleID: string;
 begin
   CurrentSearch := UpperCase(Trim(SearchBox.Text));
+  if Tab = 0 then
+  begin
+    VehicleImages.Clear;
+    VehicleImageIndexes.Clear;
+  end;
   RecordList.Items.BeginUpdate;
   IDs.Clear;
   ListDetails.Clear;
@@ -585,9 +869,12 @@ begin
       if InPeriod(D) and ((CurrentSearch = '') or
         (Pos(CurrentSearch, UpperCase(S)) > 0)) then
       begin
-        IDs.Add(D.FieldByName('ID').AsString);
+        VehicleID := D.FieldByName('ID').AsString;
+        IDs.Add(VehicleID);
         RecordList.Items.Add(RecordTitle(D));
         ListDetails.Add(RecordSubtitle(D));
+        if Tab = 0 then
+          VehicleImageIndexes.Add(IntToStr(AddVehicleThumbnail(VehicleID)));
       end;
       D.Next;
     end;
@@ -750,6 +1037,7 @@ var
   Area, AreaID: TRect;
   CorTexto, CorDetalhe: TColor;
   Titulo, Detalhe, Identificador: string;
+  IndiceImagem, Deslocamento: Integer;
 begin
   Lista := TListBox(Control);
   Lista.Canvas.Font.Name := 'Tahoma';
@@ -790,8 +1078,37 @@ begin
     CorDetalhe := clGray;
   end;
   Lista.Canvas.FillRect(Rect);
+  Deslocamento := 0;
+  if Tab = 0 then
+  begin
+    IndiceImagem := -1;
+    if Index < VehicleImageIndexes.Count then
+      IndiceImagem := StrToIntDef(VehicleImageIndexes[Index], -1);
+    if (IndiceImagem >= 0) and (VehicleImages <> nil) then
+      VehicleImages.Draw(Lista.Canvas, Rect.Left + 8,
+        Rect.Top + (Rect.Bottom - Rect.Top - VehicleImages.Height) div 2,
+        IndiceImagem, True)
+    else
+    begin
+      Area := Rect;
+      Area.Left := Rect.Left + 8;
+      Area.Right := Area.Left + 52;
+      Area.Top := Rect.Top + (Rect.Bottom - Rect.Top - 42) div 2;
+      Area.Bottom := Area.Top + 42;
+      Lista.Canvas.Brush.Color := RGB(235, 240, 236);
+      Lista.Canvas.Pen.Color := RGB(210, 218, 212);
+      Lista.Canvas.Rectangle(Area);
+      Lista.Canvas.Font.Size := 7;
+      Lista.Canvas.Font.Style := [];
+      Lista.Canvas.Font.Color := clGray;
+      Titulo := 'Sem imagem';
+      DrawText(Lista.Canvas.Handle, PChar(Titulo), Length(Titulo), Area,
+        DT_CENTER or DT_VCENTER or DT_SINGLELINE);
+    end;
+    Deslocamento := 60;
+  end;
   Area := Rect;
-  Inc(Area.Left, 10);
+  Inc(Area.Left, 10 + Deslocamento);
   Dec(Area.Right, 8);
   Area.Top := Rect.Top + 7;
   Area.Bottom := Rect.Top + 26;
@@ -865,6 +1182,8 @@ begin
       TEdit(C).Text := F.AsString;
   end;
   if PasswordEdit <> nil then PasswordEdit.Clear;
+  FieldPanel.VertScrollBar.Position := 0;
+  if Tab = 0 then LoadVehiclePhoto(CurrentID);
   IsNew := False;
   SetEditing(False);
 end;
@@ -884,6 +1203,13 @@ begin
     else if C is TEdit then TEdit(C).Clear;
   end;
   if PasswordEdit <> nil then PasswordEdit.Clear;
+  FieldPanel.VertScrollBar.Position := 0;
+  if Tab = 0 then
+  begin
+    PendingPhoto := '';
+    PhotoChanged := False;
+    if PhotoPreview <> nil then PhotoPreview.Picture.Clear;
+  end;
 end;
 
 function TFrmCadastroBase.CanWriteField(const FieldName: string): Boolean;
@@ -923,6 +1249,8 @@ begin
   end;
   if PasswordEdit <> nil then
     PasswordEdit.Enabled := Value and (Perm = 'Administrador');
+  if BPhoto <> nil then BPhoto.Enabled := Value and CanEditRecord;
+  if BRemovePhoto <> nil then BRemovePhoto.Enabled := Value and CanEditRecord;
   BNew.Enabled := not Value and
     ((Perm = 'Administrador') or EhEdicao(Perm));
   BEdit.Enabled := not Value and (CurrentID <> '') and CanEditRecord;
@@ -1014,10 +1342,11 @@ var
   I: Integer;
   F: TField;
   C: TWinControl;
-  S: string;
-  SavedID: string;
+  S, SavedID, SavedPhoto, PhotoError: string;
 begin
   SavedID := CurrentID;
+  SavedPhoto := PendingPhoto;
+  PhotoError := '';
   PreviousVehicle := '';
   try
     if IsNew then T[Tab].Append
@@ -1046,6 +1375,12 @@ begin
     end;
     T[Tab].Post;
     SavedID := T[Tab].FieldByName('ID').AsString;
+    if (Tab = 0) and PhotoChanged then
+      try
+        SaveVehiclePhoto(SavedID);
+      except
+        on E: Exception do PhotoError := E.Message;
+      end;
     IsNew := False;
     CurrentID := SavedID;
     SetEditing(False);
@@ -1054,6 +1389,21 @@ begin
     begin
       CurrentID := SavedID;
       LoadRecord;
+    end;
+    if PhotoError <> '' then
+    begin
+      PendingPhoto := SavedPhoto;
+      PhotoChanged := True;
+      if (PhotoPreview <> nil) and FileExists(PendingPhoto) then
+        try
+          PhotoPreview.Picture.LoadFromFile(PendingPhoto);
+        except
+          on E: Exception do
+            PhotoError := PhotoError + ' A imagem tamb' + #233 +
+              'm n' + #227 + 'o pode ser exibida: ' + E.Message;
+        end;
+      ShowMessage('O ve' + #237 + 'culo foi salvo, mas a imagem n' + #227 +
+        'o foi gravada: ' + PhotoError);
     end;
   except
     on E: Exception do
@@ -1087,6 +1437,7 @@ end;
 procedure TFrmCadastroBase.DeleteRecord(Sender: TObject);
 var
   VeiculoAnterior: string;
+  VeiculoExcluido, ErroFoto: string;
   Despesas: TADODataSet;
   NumeroViagem: Integer;
 begin
@@ -1095,8 +1446,11 @@ begin
     [mbYes, mbNo], 0) <> mrYes then Exit;
   try
     VeiculoAnterior := '';
+    VeiculoExcluido := '';
+    ErroFoto := '';
     if T[Tab].Locate('ID', StrToInt(CurrentID), []) then
     begin
+      if Tab = 0 then VeiculoExcluido := CurrentID;
       if Tab in [6, 7] then
         VeiculoAnterior := T[Tab].FieldByName('Veiculo').AsString;
       if Tab = 6 then
@@ -1118,6 +1472,12 @@ begin
       end;
       T[Tab].Delete;
     end;
+    if (Tab = 0) and (VeiculoExcluido <> '') then
+      try
+        DeleteVehiclePhoto(VeiculoExcluido);
+      except
+        on E: Exception do ErroFoto := E.Message;
+      end;
     if (VeiculoAnterior <> '') and (Tab in [6, 7]) then
       try
         AtualizarMediaKmL(VeiculoAnterior);
@@ -1128,6 +1488,9 @@ begin
             E.Message);
       end;
     RefreshList;
+    if ErroFoto <> '' then
+      ShowMessage('Ve' + #237 + 'culo exclu' + #237 + 'do, mas n' + #227 +
+        'o foi poss' + #237 + 'vel remover sua imagem: ' + ErroFoto);
   except
     on E: Exception do ShowMessage('N' + #227 + 'o foi poss' + #237 +
       'vel excluir: ' + E.Message);
@@ -1565,6 +1928,7 @@ destructor TFrmCadastroBase.Destroy;
 begin
   IDs.Free;
   ListDetails.Free;
+  if VehicleImageIndexes <> nil then VehicleImageIndexes.Free;
   inherited Destroy;
 end;
 
