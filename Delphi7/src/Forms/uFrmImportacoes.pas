@@ -3,7 +3,7 @@ interface
 procedure ImportarPrime;
 procedure ImportarHistorico;
 implementation
-uses Windows, SysUtils, Classes, Dialogs, DB, ADODB, uDados, uUIUtils;
+uses Windows, SysUtils, Classes, Dialogs, DB, ADODB, uDados, uUtilitariosUI;
 procedure ImportarPrime;
 begin
   ShowMessage('Importa' + #231 + #227 + 'o do PRIME n' + #227 + 'o configurada. ' +

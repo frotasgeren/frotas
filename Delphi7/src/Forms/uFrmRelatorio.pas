@@ -3,7 +3,7 @@ interface
 procedure GerarRelatorio;
 implementation
 uses Windows, SysUtils, DateUtils, Classes, Controls, Forms, Dialogs, DB, ADODB,
-  ComCtrls, Graphics, StdCtrls, uDados, uUIUtils;
+  ComCtrls, Graphics, StdCtrls, uDados, uUtilitariosUI;
 type
   TVeiculoResumo = record
     Placa: string;
@@ -90,7 +90,7 @@ begin
       end;
       if ((Placa = '') or
         (AnsiCompareText(D.FieldByName('Veiculo').AsString, Placa) = 0)) and
-        (Data >= DIni) and (Data <= DFim) then
+        (Data >= DIni) and (Data < DFim + 1) then
         if Tb = 7 then
           Result := Result + V('Litros') * V('ValorLitro') + V('Pedagio') +
             V('Multa') + V('Outros')

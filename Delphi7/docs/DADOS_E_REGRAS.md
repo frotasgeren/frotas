@@ -15,7 +15,7 @@ interno PRIME.
 
 ## Consumo médio
 
-`src/uFleetMetrics.pas` recalcula `KmL` a partir de até cinco viagens elegíveis
+`src/uMetricasFrota.pas` recalcula `KmL` a partir de até cinco viagens elegíveis
 mais recentes, excluindo canceladas e viagens sem odômetros válidos ou
 distância positiva. O consumo é distância total dividida pelos litros totais
 associados.

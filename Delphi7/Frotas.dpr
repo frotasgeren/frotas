@@ -2,8 +2,8 @@ program Frotas;
 uses
   Forms,
   uDados in 'src\uDados.pas',
-  uFleetMetrics in 'src\uFleetMetrics.pas',
-  uUIUtils in 'src\uUIUtils.pas',
+  uMetricasFrota in 'src\uMetricasFrota.pas',
+  uUtilitariosUI in 'src\uUtilitariosUI.pas',
   uFrmAuditoria in 'src\Forms\uFrmAuditoria.pas',
   uFrmCadastroBase in 'src\Forms\uFrmCadastroBase.pas',
   uFrmCausas in 'src\Forms\uFrmCausas.pas',

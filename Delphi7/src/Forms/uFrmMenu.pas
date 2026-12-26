@@ -4,10 +4,10 @@ procedure Iniciar;
 implementation
 uses Windows, SysUtils, Classes, Controls, Forms, Dialogs, Graphics, StdCtrls, ExtCtrls,
   ComCtrls,
-  uDados, uUIUtils, uFrmLogin, uFrmViagens, uFrmVeiculos, uFrmMotoristas,
+  uDados, uUtilitariosUI, uFrmLogin, uFrmViagens, uFrmVeiculos, uFrmMotoristas,
   uFrmOficinas, uFrmPostos, uFrmServicos, uFrmCausas, uFrmUsuarios,
   uFrmPermissoes, uFrmAuditoria, uFrmDespesas, uFrmManutencoes, uFrmPainel,
-  uFrmRelatorio, uFrmImportacoes, uFleetMetrics;
+  uFrmRelatorio, uFrmImportacoes, uMetricasFrota;
 type
   TFrmMenu = class(TForm)
   private

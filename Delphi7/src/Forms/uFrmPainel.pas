@@ -20,7 +20,7 @@ type
   end;
 procedure AbrirPainel(Manutencao: Boolean);
 implementation
-uses uUIUtils;
+uses uUtilitariosUI;
 
 procedure TPainelF.CriarColunas;
 begin

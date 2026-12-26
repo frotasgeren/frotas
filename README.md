@@ -4,6 +4,11 @@ Protótipo operacional em Delphi 7 para o Setor de Transportes do IF Baiano,
 Campus Santa Inês. Usa banco Access local ou em pasta compartilhada, sem
 servidor web.
 
+**Atenção:** ainda não está pronto para uso em produção com dados pessoais.
+O acesso inicial é `admin` / `admin` e o armazenamento de senhas usa MD5 com
+sal fixo. Consulte [Status dos requisitos](Delphi7/docs/STATUS_DOS_REQUISITOS.md)
+antes de avaliar o uso institucional.
+
 ## Começar
 
 1. No Windows, extraia o pacote e abra `Delphi7/Frotas.dpr` no Delphi 7.
@@ -30,7 +35,7 @@ Cada tela de cadastro tem sua própria unit e classe de formulário em
 `Delphi7/src/Forms/`. Os cadastros compartilham regras e controles-base em
 `uFrmCadastroBase.pas`. O layout atual é criado por código: não existem
 arquivos `.dfm` e as telas não são editáveis visualmente pelo Form Designer.
-as units individuais podem ser editadas no Code Editor do Delphi 7; veja o
+As units individuais podem ser editadas no Code Editor do Delphi 7; veja o
 [guia do desenvolvedor](Delphi7/docs/DESENVOLVIMENTO_DELPHI7.md).
 
 ## Empacotar

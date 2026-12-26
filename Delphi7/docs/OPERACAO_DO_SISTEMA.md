@@ -45,8 +45,9 @@ podem alterar somente os campos operacionais permitidos de viagens.
 ## Filtros e painéis
 
 Nas telas de viagens, despesas e manutenções, informe o período e selecione
-**Aplicar**. **Limpar** remove o filtro de data. Viagens também podem ser
-filtradas por curso. O relatório tem seu próprio seletor de período.
+**Aplicar**. As datas inicial e final são inclusivas, mesmo quando um registro
+armazena também o horário. **Limpar** remove o filtro de data. Viagens também
+podem ser filtradas por curso. O relatório tem seu próprio seletor de período.
 
 O painel exibe a situação da frota e as viagens em andamento. O painel de
 manutenção mostra ordens em aberto, histórico recente e alertas de troca de
@@ -69,6 +70,9 @@ miniatura proporcional na lista e em uma prévia no formulário. Os arquivos
 ficam na pasta `veiculos` ao lado do banco Access, associados ao ID do veículo.
 Em banco compartilhado, conceda aos usuários permissão de leitura e gravação
 nessa pasta também.
+
+Veículos com viagens, despesas ou manutenções vinculadas não podem ser
+excluídos, para preservar o histórico operacional e financeiro.
 
 O custo por quilômetro é despesas e manutenção divididas pela quilometragem
 válida no período. Ao salvar execução com odômetros válidos, o odômetro do

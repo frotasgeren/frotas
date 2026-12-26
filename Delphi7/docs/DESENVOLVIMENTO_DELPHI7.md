@@ -17,8 +17,8 @@ Delphi 7, ADO e Jet.
 | Caminho | Responsabilidade |
 | --- | --- |
 | `src/uDados.pas` | Banco Access, esquema, importações e persistência |
-| `src/uFleetMetrics.pas` | Cálculo do consumo médio dos veículos |
-| `src/uUIUtils.pas` | Controles reutilizados e impressão HTML |
+| `src/uMetricasFrota.pas` | Cálculo do consumo médio dos veículos |
+| `src/uUtilitariosUI.pas` | Controles reutilizados e impressão HTML |
 | `src/Forms/uFrmMenu.pas` | Navegação e abertura das telas |
 | `src/Forms/uFrmCadastroBase.pas` | Cadastros, permissões CRUD e controles comuns |
 | `src/Forms/uFrmPainel.pas` | Disponibilidade da frota e painel de manutenção |

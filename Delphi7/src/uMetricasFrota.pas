@@ -1,4 +1,4 @@
-unit uFleetMetrics;
+unit uMetricasFrota;
 interface
 function CalcularMediaKmL(const Placa: string; var Media: Double;
   var Quantidade: Integer): Boolean;

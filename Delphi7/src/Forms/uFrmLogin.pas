@@ -2,7 +2,7 @@ unit uFrmLogin;
 interface
 function Entrar(var Login, Senha: string): Boolean;
 implementation
-uses Windows, SysUtils, Classes, Controls, Forms, Graphics, StdCtrls, uUIUtils;
+uses Windows, SysUtils, Classes, Controls, Forms, Graphics, StdCtrls, uUtilitariosUI;
 function Entrar(var Login, Senha: string): Boolean;
 var
   F: TForm;

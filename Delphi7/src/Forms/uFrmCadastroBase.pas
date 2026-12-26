@@ -2,8 +2,8 @@ unit uFrmCadastroBase;
 interface
 uses Windows, SysUtils, DateUtils, Classes, Controls, Forms, Dialogs, Graphics,
   StdCtrls,
-  ExtCtrls, ComCtrls, Variants, DB, ADODB, ShellAPI, uDados, uUIUtils,
-  uFleetMetrics;
+  ExtCtrls, ComCtrls, Variants, DB, ADODB, ShellAPI, uDados, uUtilitariosUI,
+  uMetricasFrota;
 type
   TEditorArray = array of TWinControl;
   TFrmCadastroBase = class(TForm)
@@ -907,7 +907,8 @@ begin
     if Tab = 6 then F := D.FieldByName('Inicio')
     else if Tab = 7 then F := D.FieldByName('Data')
     else F := D.FieldByName('Entrada');
-    Result := not F.IsNull and (F.AsDateTime >= DIni) and (F.AsDateTime <= DFim);
+    Result := not F.IsNull and (F.AsDateTime >= DIni) and
+      (F.AsDateTime < DFim + 1);
   end;
   if Result and (Tab = 6) and (Curso <> '') then
     Result := TextoIgual(D.FieldByName('Curso').AsString, Curso);
@@ -1435,9 +1436,10 @@ end;
 procedure TFrmCadastroBase.DeleteRecord(Sender: TObject);
 var
   VeiculoAnterior: string;
-  VeiculoExcluido, ErroFoto: string;
+  VeiculoExcluido, PlacaExcluida, ErroFoto: string;
   Despesas: TADODataSet;
-  NumeroViagem: Integer;
+  Referencias: TADODataSet;
+  NumeroViagem, I: Integer;
 begin
   if CurrentID = '' then Exit;
   if MessageDlg('Excluir o registro selecionado?', mtConfirmation,
@@ -1445,10 +1447,36 @@ begin
   try
     VeiculoAnterior := '';
     VeiculoExcluido := '';
+    PlacaExcluida := '';
     ErroFoto := '';
     if T[Tab].Locate('ID', StrToInt(CurrentID), []) then
     begin
-      if Tab = 0 then VeiculoExcluido := CurrentID;
+      if Tab = 0 then
+      begin
+        VeiculoExcluido := CurrentID;
+        PlacaExcluida := T[0].FieldByName('Placa').AsString;
+        for I := 6 to 8 do
+        begin
+          Referencias := Copia(I);
+          try
+            Referencias.First;
+            while not Referencias.Eof do
+            begin
+              if TextoIgual(Referencias.FieldByName('Veiculo').AsString,
+                PlacaExcluida) then
+                raise Exception.Create('N' + #227 + 'o ' + #233 +
+                  ' poss' + #237 + 'vel excluir o ve' + #237 +
+                  'culo: h' + #225 +
+                  ' viagens, despesas ou manuten' + #231 + #245 +
+                  'es vinculadas. Mantenha o cadastro para preservar o hist' +
+                  #243 + 'rico.');
+              Referencias.Next;
+            end;
+          finally
+            Referencias.Free;
+          end;
+        end;
+      end;
       if Tab in [6, 7] then
         VeiculoAnterior := T[Tab].FieldByName('Veiculo').AsString;
       if Tab = 6 then

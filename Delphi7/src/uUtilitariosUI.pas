@@ -1,4 +1,4 @@
-unit uUIUtils;
+unit uUtilitariosUI;
 interface
 uses Windows, SysUtils, Classes, Controls, Forms, StdCtrls, ShellAPI, uDados;
 function Botao(F: TForm; P: TWinControl; const S: string; X, Y, W, H: Integer;

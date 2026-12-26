@@ -17,6 +17,9 @@ Faça os testes em uma cópia do banco:
 7. Teste os filtros de período e curso e confira a tabela impressa.
 8. Teste impressão em papel e em PDF pelo navegador.
 9. Teste backup e restauração somente em cópia do banco.
+10. Em uma cópia de teste, tente excluir um veículo com viagem, despesa ou
+    manutenção vinculada; a exclusão deve ser bloqueada. Confirme também que
+    filtros e relatórios incluem registros em qualquer horário do último dia.
 
 ## Limitações conhecidas
 
