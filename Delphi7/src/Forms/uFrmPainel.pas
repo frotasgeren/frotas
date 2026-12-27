@@ -295,19 +295,21 @@ begin
           if not TextoIgual(T[6].FieldByName('Status').AsString, 'Cancelada') and
             TextoIgual(T[6].FieldByName('Veiculo').AsString, P) then
           begin
-            if (not T[6].FieldByName('Inicio').IsNull) and
-              (T[6].FieldByName('Inicio').AsDateTime <= Date) and
-              (T[6].FieldByName('Saida').AsString <> '') and
-              (T[6].FieldByName('Retorno').AsString = '') then
-              Status := 'Em viagem'
-            else if (not T[6].FieldByName('Inicio').IsNull) and
-              (T[6].FieldByName('Inicio').AsDateTime <= Date) and
-              (T[6].FieldByName('Termino').AsDateTime >= Date) then
+            if not T[6].FieldByName('Inicio').IsNull then
             begin
-              if (Status = 'Disponivel') and
-                (T[6].FieldByName('Status').AsString = 'Reservada') then Status := 'Reservado';
-              if (Status = 'Disponivel') and
-                (T[6].FieldByName('Status').AsString = 'Pendente') then Status := 'Agendado';
+              if (T[6].FieldByName('Inicio').AsDateTime <= Date) and
+                (T[6].FieldByName('Saida').AsString <> '') and
+                (T[6].FieldByName('Retorno').AsString = '') then
+                Status := 'Em viagem'
+              else if T[6].FieldByName('Inicio').AsDateTime <= Date then
+                if not T[6].FieldByName('Termino').IsNull then
+                  if T[6].FieldByName('Termino').AsDateTime >= Date then
+                  begin
+                    if (Status = 'Disponivel') and
+                      (T[6].FieldByName('Status').AsString = 'Reservada') then Status := 'Reservado';
+                    if (Status = 'Disponivel') and
+                      (T[6].FieldByName('Status').AsString = 'Pendente') then Status := 'Agendado';
+                  end;
             end;
           end;
           T[6].Next;

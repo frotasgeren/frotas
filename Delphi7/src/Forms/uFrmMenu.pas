@@ -61,8 +61,14 @@ var
   Destino: string;
 begin
   Destino := Pasta + 'backup\frotas_' + FormatDateTime('yyyymmdd_hhnn', Now) + '.mdb';
-  Backup(Destino);
-  ShowMessage('Backup salvo em ' + Destino);
+  try
+    Backup(Destino);
+    ShowMessage('Backup salvo em ' + Destino);
+  except
+    on E: Exception do
+      ShowMessage('N' + #227 + 'o foi poss' + #237 +
+        'vel concluir o backup: ' + E.Message);
+  end;
 end;
 
 procedure TFrmMenu.Prime(Sender: TObject);
@@ -150,7 +156,16 @@ begin
         E.Message);
   end;
   Destino := Pasta + 'backup\auto_' + FormatDateTime('yyyymmdd', Date) + '.mdb';
-  if not FileExists(Destino) then Backup(Destino);
+  if not FileExists(Destino) then
+    try
+      Backup(Destino);
+    except
+      on E: Exception do
+        ShowMessage('N' + #227 + 'o foi poss' + #237 +
+          'vel concluir o backup autom' + #225 +
+          'tico. Verifique o espa' + #231 + 'o e as permiss' +
+          #245 + 'es da pasta de dados: ' + E.Message);
+    end;
   F := TFrmMenu.CreateNew(nil);
   try
     F.Caption := 'Controle de Frotas - ' + Usuario;

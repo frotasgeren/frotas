@@ -20,6 +20,12 @@ Faça os testes em uma cópia do banco:
 10. Em uma cópia de teste, tente excluir um veículo com viagem, despesa ou
     manutenção vinculada; a exclusão deve ser bloqueada. Confirme também que
     filtros e relatórios incluem registros em qualquer horário do último dia.
+11. Em uma cópia de banco legado com viagem sem data prevista de retorno e
+    registro sem data de referência, abra o painel e gere o relatório; a tela
+    deve permanecer utilizável e o registro sem data não deve entrar no período.
+12. Em ambiente de teste, simule falta de permissão ou espaço na pasta de
+    backup; a aplicação deve informar a falha e não confirmar o backup como
+    concluído.
 
 ## Limitações conhecidas
 
@@ -31,6 +37,10 @@ Faça os testes em uma cópia do banco:
 - As telas são criadas por código; não há arquivos `.dfm` editáveis pelo Form
   Designer.
 - O corpo da autorização ainda precisa de homologação institucional.
+- Este protótipo não está liberado para produção: o acesso inicial previsível,
+  o hash MD5 com sal fixo, a ausência de controles suficientes de LGPD e as
+  limitações de concorrência/recuperação do Access exigem resolução e
+  homologação antes do uso com dados reais.
 - O estado de segurança, privacidade e backup está descrito em
   [Status dos requisitos](STATUS_DOS_REQUISITOS.md); não declare conformidade
   ou prontidão para produção sem resolver as pendências aplicáveis.

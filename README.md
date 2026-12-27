@@ -4,10 +4,12 @@ Protótipo operacional em Delphi 7 para o Setor de Transportes do IF Baiano,
 Campus Santa Inês. Usa banco Access local ou em pasta compartilhada, sem
 servidor web.
 
-**Atenção:** ainda não está pronto para uso em produção com dados pessoais.
-O acesso inicial é `admin` / `admin` e o armazenamento de senhas usa MD5 com
-sal fixo. Consulte [Status dos requisitos](Delphi7/docs/STATUS_DOS_REQUISITOS.md)
-antes de avaliar o uso institucional.
+**Não implante este protótipo em produção nem use dados pessoais reais.** O
+acesso inicial é `admin` / `admin`, as senhas usam MD5 com sal fixo e o banco
+Access compartilhado não oferece garantias de concorrência ou disponibilidade
+central. Consulte [Status dos requisitos](Delphi7/docs/STATUS_DOS_REQUISITOS.md)
+e conclua as homologações de segurança, LGPD, backup/restauração e operação
+antes de qualquer uso institucional.
 
 ## Começar
 

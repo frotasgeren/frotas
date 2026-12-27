@@ -1580,6 +1580,8 @@ var
     if (Trim(X.FieldByName('Saida').AsString) <> '') and
       (Trim(X.FieldByName('Retorno').AsString) = '') then
       Result := '999912312359'
+    else if X.FieldByName('Termino').IsNull then
+      Result := Momento(X, 'Inicio', 'Retorno', '23:59')
     else
       Result := Momento(X, 'Termino', 'Retorno', '23:59');
   end;
@@ -1685,6 +1687,11 @@ begin
     C.First;
     while not C.Eof do
     begin
+      if C.FieldByName('Inicio').IsNull then
+      begin
+        C.Next;
+        Continue;
+      end;
       if (not D.FieldByName('ID').IsNull) and
         (C.FieldByName('ID').AsString = D.FieldByName('ID').AsString) then
       begin

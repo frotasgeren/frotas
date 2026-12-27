@@ -76,6 +76,12 @@ var
     else if Tb = 6 then Result := D.FieldByName('Inicio').AsDateTime
     else Result := D.FieldByName('Data').AsDateTime;
   end;
+  function DataValida: Boolean;
+  begin
+    if Tb = 8 then Result := not D.FieldByName('Entrada').IsNull
+    else if Tb = 6 then Result := not D.FieldByName('Inicio').IsNull
+    else Result := not D.FieldByName('Data').IsNull;
+  end;
 begin
   Result := 0;
   D := Copia(Tb);
@@ -88,17 +94,18 @@ begin
         D.Next;
         Continue;
       end;
-      if ((Placa = '') or
-        (AnsiCompareText(D.FieldByName('Veiculo').AsString, Placa) = 0)) and
-        (Data >= DIni) and (Data < DFim + 1) then
-        if Tb = 7 then
-          Result := Result + V('Litros') * V('ValorLitro') + V('Pedagio') +
-            V('Multa') + V('Outros')
-        else if Tb = 8 then Result := Result + V('Valor')
-        else if Formula = 'n' then Result := Result + 1
-        else if Formula = 'r' then Result := Result + V('Receita')
-        else if V('KmFim') > V('KmIni') then
-          Result := Result + V('KmFim') - V('KmIni');
+      if DataValida then
+        if ((Placa = '') or
+          (AnsiCompareText(D.FieldByName('Veiculo').AsString, Placa) = 0)) and
+          (Data >= DIni) and (Data < DFim + 1) then
+          if Tb = 7 then
+            Result := Result + V('Litros') * V('ValorLitro') + V('Pedagio') +
+              V('Multa') + V('Outros')
+          else if Tb = 8 then Result := Result + V('Valor')
+          else if Formula = 'n' then Result := Result + 1
+          else if Formula = 'r' then Result := Result + V('Receita')
+          else if V('KmFim') > V('KmIni') then
+            Result := Result + V('KmFim') - V('KmIni');
       D.Next;
     end;
   finally
