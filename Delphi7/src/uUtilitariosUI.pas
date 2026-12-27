@@ -54,14 +54,16 @@ begin
       '.instituto strong{display:block;font-size:10pt;font-weight:bold}' +
       'h1,h2,h3{color:#111}h1{font-size:15pt}h2{font-size:11pt}' +
       'table{border-collapse:collapse;width:100%;margin:10px 0 16px}' +
-      'th,td{border:1px solid #777;padding:5px 6px;text-align:left}' +
-      'th{background:#e8e8e8;color:#111}' +
-      '.finance th{background:#315c46;color:#fff;font-weight:bold}' +
-      '.finance tbody tr:nth-child(even){background:#f2f5f2}' +
+      'th,td{border:1px solid #c8ceca;padding:5px 6px;text-align:left}' +
+      'th{background:#edf0ee;color:#202820;font-weight:bold}' +
+      '.finance th{background:#e8ece9;color:#24322a;' +
+      'border-bottom:2px solid #315c46}' +
+      '.finance tbody tr:nth-child(even){background:#f4f6f4}' +
       '.finance .num{text-align:right;white-space:nowrap}' +
       '.finance tfoot th,.finance tfoot td{background:#e5ebe6;' +
       'font-weight:bold;border-top:2px solid #315c46}' +
-      '.summary{margin:8px 0 14px}.summary th{background:#244834}' +
+      '.summary{margin:8px 0 14px}.summary th{background:#edf0ee;' +
+      'color:#24322a;border-bottom:2px solid #315c46}' +
       '.summary td{text-align:right;font-size:11pt;font-weight:bold}' +
       '.form-row{table-layout:fixed;margin:8px 0 12px}' +
       '.field{height:42px;vertical-align:bottom}' +
@@ -90,7 +92,7 @@ begin
       '@media print{@page{size:A4 portrait;margin:14mm}' +
       '@page wide{size:A4 landscape;margin:12mm}' +
       'body{max-width:none;margin:0;padding:0}' +
-      '.finance th,.summary th{background:#e5ebe6;color:#244834;' +
+      '.finance th,.summary th{background:#e8ece9;color:#24322a;' +
       'border-bottom:2px solid #315c46}' +
       '.chart-track{background:#fff;border-color:#7d8b80}' +
       '.chart-fill{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +

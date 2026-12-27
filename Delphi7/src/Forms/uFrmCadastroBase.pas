@@ -12,7 +12,7 @@ type
     Perm: string;
     SearchBox: TEdit;
     PeriodFrom, PeriodTo: TDateTimePicker;
-    CourseFilter: TComboBox;
+    VehicleFilter, TypeFilter, StatusFilter, ContextFilter: TComboBox;
     RecordList: TListBox;
     ListHeading: TLabel;
     FieldPanel: TScrollBox;
@@ -65,11 +65,14 @@ type
     procedure PrintTable(Sender: TObject);
     function CanWriteField(const FieldName: string): Boolean;
     function InPeriod(D: TDataSet): Boolean;
+    function FiltersMatch(D: TDataSet): Boolean;
+    procedure CreateOperationalFilters(P: TPanel);
+    procedure AddFilterOptions(C: TComboBox; FilterIndex: Integer);
+    procedure FilterChanged(Sender: TObject);
     function RecordTitle(D: TDataSet): string;
     function RecordSubtitle(D: TDataSet): string;
     procedure Filtrar(Sender: TObject);
     procedure LimparPeriodo(Sender: TObject);
-    procedure PorCurso(Sender: TObject);
     procedure Autorizacao(Sender: TObject);
     procedure Validar(D: TDataSet);
     procedure Gravou(D: TDataSet);
@@ -87,7 +90,6 @@ uses JPEG;
 var
   DIni, DFim: TDateTime;
   PeriodoAtivo: Boolean;
-  Curso: string;
 
 function EhEdicao(const S: string): Boolean;
 begin
@@ -176,7 +178,8 @@ begin
     D.First;
     while not D.Eof do
     begin
-      AddItem(C, D.FieldByName(FieldName).AsString);
+      if Trim(D.FieldByName(FieldName).AsString) <> '' then
+        AddItem(C, D.FieldByName(FieldName).AsString);
       D.Next;
     end;
   finally
@@ -282,6 +285,111 @@ begin
     C.Items.Add('GNV');
     C.Items.Add('Flex');
   end;
+end;
+
+procedure TFrmCadastroBase.AddFilterOptions(C: TComboBox; FilterIndex: Integer);
+begin
+  case FilterIndex of
+    0:
+      begin
+        C.Items.Add('Todos os ve' + #237 + 'culos');
+        AddTableOptions(C, Tab, 'Veiculo');
+      end;
+    1:
+      begin
+        C.Items.Add('Todos os tipos');
+        if Tab = 6 then AddTableOptions(C, Tab, 'Categoria')
+        else if Tab = 8 then AddTableOptions(C, Tab, 'Tipo')
+        else
+        begin
+          C.Items.Add('Abastecimento');
+          C.Items.Add('Ped' + #225 + 'gio');
+          C.Items.Add('Multa');
+          C.Items.Add('Outros');
+        end;
+      end;
+    2:
+      begin
+        if Tab = 8 then
+        begin
+          C.Items.Add('Todas as situa' + #231 + #245 + 'es');
+          C.Items.Add('Em aberto');
+          C.Items.Add('Conclu' + #237 + 'da');
+        end
+        else if Tab = 7 then
+        begin
+          C.Items.Add('Todos os combust' + #237 + 'veis');
+          AddTableOptions(C, Tab, 'Combustivel');
+        end
+        else
+        begin
+          C.Items.Add('Todas as situa' + #231 + #245 + 'es');
+          AddTableOptions(C, Tab, 'Status');
+        end;
+      end;
+    3:
+      begin
+        if Tab = 6 then
+        begin
+          C.Items.Add('Todos os cursos');
+          AddTableOptions(C, Tab, 'Curso');
+        end
+        else if Tab = 7 then
+        begin
+          C.Items.Add('Todos os postos');
+          AddTableOptions(C, Tab, 'Posto');
+        end
+        else
+        begin
+          C.Items.Add('Todas as oficinas');
+          AddTableOptions(C, Tab, 'Oficina');
+        end;
+      end;
+  end;
+  if not ((Tab = 8) and (FilterIndex = 2)) then
+    AddItem(C, '(N' + #227 + 'o informado)');
+end;
+
+procedure TFrmCadastroBase.CreateOperationalFilters(P: TPanel);
+var
+  Filtros: array[0..3] of TComboBox;
+  Rotulos: array[0..3] of string;
+  L: TLabel;
+  I, Largura, X: Integer;
+begin
+  Rotulos[0] := 'Ve' + #237 + 'culo';
+  if Tab = 6 then Rotulos[1] := 'Categoria da viagem'
+  else if Tab = 7 then Rotulos[1] := 'Natureza da despesa'
+  else Rotulos[1] := 'Tipo de manuten' + #231 + #227 + 'o';
+  if Tab = 6 then Rotulos[2] := 'Situa' + #231 + #227 + 'o da viagem'
+  else if Tab = 7 then Rotulos[2] := 'Combust' + #237 + 'vel'
+  else Rotulos[2] := 'Situa' + #231 + #227 + 'o da ordem';
+  if Tab = 6 then Rotulos[3] := 'Curso'
+  else if Tab = 7 then Rotulos[3] := 'Posto'
+  else Rotulos[3] := 'Oficina';
+
+  Largura := (ClientWidth - 30) div 4;
+  for I := 0 to 3 do
+  begin
+    X := 12 + I * Largura;
+    L := TLabel.Create(Self);
+    L.Parent := P;
+    L.Caption := Rotulos[I];
+    L.Font.Style := [fsBold];
+    L.Font.Color := RGB(49, 92, 70);
+    L.SetBounds(X, 76, Largura - 8, 16);
+    Filtros[I] := TComboBox.Create(Self);
+    Filtros[I].Parent := P;
+    Filtros[I].Style := csDropDownList;
+    Filtros[I].SetBounds(X, 92, Largura - 8, 25);
+    AddFilterOptions(Filtros[I], I);
+    Filtros[I].ItemIndex := 0;
+    Filtros[I].OnChange := FilterChanged;
+  end;
+  VehicleFilter := Filtros[0];
+  TypeFilter := Filtros[1];
+  StatusFilter := Filtros[2];
+  ContextFilter := Filtros[3];
 end;
 
 function TFrmCadastroBase.IsComboField(const FieldName: string): Boolean;
@@ -412,10 +520,8 @@ procedure TFrmCadastroBase.Build;
 var
   HeaderPanel, TopPanel, LeftPanel, BottomPanel: TPanel;
   L, SubTitle, SearchLabel: TLabel;
-  CompactLayout: Boolean;
 begin
   PeriodoAtivo := False;
-  Curso := '';
   PendingPhoto := '';
   PhotoChanged := False;
   PhotoWarningShown := False;
@@ -459,7 +565,6 @@ begin
   TopPanel.Height := 50;
   TopPanel.BevelOuter := bvNone;
   TopPanel.Color := RGB(235, 240, 236);
-  CompactLayout := ClientWidth < 950;
   SearchLabel := TLabel.Create(Self);
   SearchLabel.Parent := TopPanel;
   SearchLabel.Caption := 'Buscar:';
@@ -472,61 +577,28 @@ begin
   SearchBox.OnChange := SearchChanged;
   if Tab in [6, 7, 8] then
   begin
-    if CompactLayout then TopPanel.Height := 82;
+    TopPanel.Height := 118;
     L := TLabel.Create(Self);
     L.Parent := TopPanel;
     L.Caption := 'Per' + #237 + 'odo:';
     L.Font.Style := [fsBold];
-    if CompactLayout then L.SetBounds(12, 15, 35, 18)
-    else L.SetBounds(282, 15, 50, 18);
+    L.SetBounds(12, 51, 50, 18);
     PeriodFrom := TDateTimePicker.Create(Self);
     PeriodFrom.Parent := TopPanel;
     PeriodFrom.Date := EncodeDate(YearOf(Date), 1, 1);
-    if CompactLayout then PeriodFrom.SetBounds(48, 10, 108, 26)
-    else PeriodFrom.SetBounds(335, 10, 95, 26);
+    PeriodFrom.SetBounds(64, 46, 110, 26);
     L := TLabel.Create(Self);
     L.Parent := TopPanel;
     L.Caption := 'at' + #233;
-    if CompactLayout then L.SetBounds(160, 15, 32, 18)
-    else L.SetBounds(434, 15, 25, 18);
+    L.SetBounds(181, 51, 30, 18);
     PeriodTo := TDateTimePicker.Create(Self);
     PeriodTo.Parent := TopPanel;
     PeriodTo.Date := Date;
-    if CompactLayout then PeriodTo.SetBounds(193, 10, 108, 26)
-    else PeriodTo.SetBounds(460, 10, 95, 26);
-    if CompactLayout then
-    begin
-      BApplyPeriod := Botao(Self, TopPanel, 'Aplicar', 310, 8, 70, 32, Filtrar);
-      BClearPeriod := Botao(Self, TopPanel, 'Limpar', 386, 8, 70, 32, LimparPeriodo);
-      SearchLabel.SetBounds(12, 55, 45, 18);
-      SearchBox.SetBounds(60, 49, 210, 26);
-    end
-    else
-    begin
-      BApplyPeriod := Botao(Self, TopPanel, 'Aplicar', 565, 8, 68, 32, Filtrar);
-      BClearPeriod := Botao(Self, TopPanel, 'Limpar', 638, 8, 65, 32, LimparPeriodo);
-    end;
-    if Tab = 6 then
-    begin
-      L := TLabel.Create(Self);
-      L.Parent := TopPanel;
-      L.Caption := 'Curso:';
-      L.Font.Style := [fsBold];
-      if CompactLayout then L.SetBounds(280, 55, 50, 18)
-      else L.SetBounds(711, 15, 45, 18);
-      CourseFilter := TComboBox.Create(Self);
-      CourseFilter.Parent := TopPanel;
-      CourseFilter.Style := csDropDownList;
-      CourseFilter.Items.Add('Todos os cursos');
-      CourseFilter.Items.Add('Inform' + #225 + 'tica');
-      CourseFilter.Items.Add('Alimentos');
-      CourseFilter.Items.Add('Zootecnia');
-      CourseFilter.Items.Add('Agro');
-      CourseFilter.ItemIndex := 0;
-      if CompactLayout then CourseFilter.SetBounds(332, 49, 180, 26)
-      else CourseFilter.SetBounds(758, 10, 175, 26);
-      CourseFilter.OnChange := PorCurso;
-    end;
+    PeriodTo.SetBounds(213, 46, 110, 26);
+    BApplyPeriod := Botao(Self, TopPanel, 'Aplicar', 329, 43, 72, 30, Filtrar);
+    BClearPeriod := Botao(Self, TopPanel, 'Limpar filtros', 406, 43, 100, 30,
+      LimparPeriodo);
+    CreateOperationalFilters(TopPanel);
   end;
 
   LeftPanel := TPanel.Create(Self);
@@ -864,7 +936,7 @@ begin
       for I := 0 to D.FieldCount-1 do
         if (D.Fields[I].FieldName <> 'Hash') then
           S := S + ' ' + D.Fields[I].AsString;
-      if InPeriod(D) and ((CurrentSearch = '') or
+      if InPeriod(D) and FiltersMatch(D) and ((CurrentSearch = '') or
         (Pos(CurrentSearch, UpperCase(S)) > 0)) then
       begin
         VehicleID := D.FieldByName('ID').AsString;
@@ -910,8 +982,113 @@ begin
     Result := not F.IsNull and (F.AsDateTime >= DIni) and
       (F.AsDateTime < DFim + 1);
   end;
-  if Result and (Tab = 6) and (Curso <> '') then
-    Result := TextoIgual(D.FieldByName('Curso').AsString, Curso);
+end;
+
+function TFrmCadastroBase.FiltersMatch(D: TDataSet): Boolean;
+var
+  Veiculo, Tipo, Situacao, Contexto, NaoInformado: string;
+  F: TField;
+  function Selecao(C: TComboBox): string;
+  begin
+    Result := '';
+    if (C <> nil) and (C.ItemIndex > 0) then Result := C.Text;
+  end;
+  function Corresponde(const Valor: string; Campo: TField): Boolean;
+  begin
+    if Valor = '' then Result := True
+    else if TextoIgual(Valor, NaoInformado) then
+      Result := Campo.IsNull or (Trim(Campo.AsString) = '')
+    else
+      Result := TextoIgual(Valor, Campo.AsString);
+  end;
+  function TemDadosDeAbastecimento: Boolean;
+  begin
+    Result := (D.FieldByName('Litros').AsFloat > 0) or
+      (D.FieldByName('ValorLitro').AsFloat > 0) or
+      (Trim(D.FieldByName('Combustivel').AsString) <> '') or
+      (Trim(D.FieldByName('Posto').AsString) <> '');
+  end;
+begin
+  Result := True;
+  if not (Tab in [6, 7, 8]) then Exit;
+
+  NaoInformado := '(N' + #227 + 'o informado)';
+  Veiculo := Selecao(VehicleFilter);
+  Tipo := Selecao(TypeFilter);
+  Situacao := Selecao(StatusFilter);
+  Contexto := Selecao(ContextFilter);
+
+  if Veiculo <> '' then
+  begin
+    F := D.FieldByName('Veiculo');
+    if not Corresponde(Veiculo, F) then
+    begin
+      Result := False;
+      Exit;
+    end;
+  end;
+
+  if Tipo <> '' then
+  begin
+    if Tab = 6 then
+      F := D.FieldByName('Categoria')
+    else if Tab = 8 then
+      F := D.FieldByName('Tipo')
+    else
+    begin
+      Result := False;
+      if TextoIgual(Tipo, 'Abastecimento') then
+        Result := TemDadosDeAbastecimento
+      else if TextoIgual(Tipo, 'Ped' + #225 + 'gio') then
+        Result := D.FieldByName('Pedagio').AsFloat <> 0
+      else if TextoIgual(Tipo, 'Multa') then
+        Result := D.FieldByName('Multa').AsFloat <> 0
+      else if TextoIgual(Tipo, 'Outros') then
+        Result := D.FieldByName('Outros').AsFloat <> 0
+      else if TextoIgual(Tipo, NaoInformado) then
+        Result := not TemDadosDeAbastecimento and
+          (D.FieldByName('Pedagio').AsFloat = 0) and
+          (D.FieldByName('Multa').AsFloat = 0) and
+          (D.FieldByName('Outros').AsFloat = 0);
+      if not Result then Exit;
+      F := nil;
+    end;
+    if (F <> nil) and not Corresponde(Tipo, F) then
+    begin
+      Result := False;
+      Exit;
+    end;
+  end;
+
+  if Situacao <> '' then
+  begin
+    if Tab = 6 then
+      F := D.FieldByName('Status')
+    else if Tab = 7 then
+      F := D.FieldByName('Combustivel')
+    else
+    begin
+      Result := TextoIgual(Situacao, 'Em aberto') and
+        D.FieldByName('Liberacao').IsNull;
+      if TextoIgual(Situacao, 'Conclu' + #237 + 'da') then
+        Result := not D.FieldByName('Liberacao').IsNull;
+      if not Result then Exit;
+      F := nil;
+    end;
+    if (F <> nil) and not Corresponde(Situacao, F) then
+    begin
+      Result := False;
+      Exit;
+    end;
+  end;
+
+  if Contexto <> '' then
+  begin
+    if Tab = 6 then F := D.FieldByName('Curso')
+    else if Tab = 7 then F := D.FieldByName('Posto')
+    else F := D.FieldByName('Oficina');
+    Result := Corresponde(Contexto, F);
+  end;
 end;
 
 function TFrmCadastroBase.RecordTitle(D: TDataSet): string;
@@ -980,7 +1157,10 @@ begin
           S := FormatDateTime('dd/mm/yyyy', F.AsDateTime)
         else S := '';
         Result := Juntar(S, Campo('Veiculo'));
+        Result := Juntar(Result, Campo('Motorista'));
+        Result := Juntar(Result, Campo('Categoria'));
         Result := Juntar(Result, Campo('Status'));
+        Result := Juntar(Result, Campo('Destino'));
       end;
     7:
       begin
@@ -994,6 +1174,13 @@ begin
         Valor := Valor + D.FieldByName('Pedagio').AsFloat +
           D.FieldByName('Multa').AsFloat + D.FieldByName('Outros').AsFloat;
         S := Juntar(S, Campo('Veiculo'));
+        S := Juntar(S, Campo('Combustivel'));
+        if F <> nil then
+          if F.AsFloat > 0 then
+            S := Juntar(S, FormatFloat('#,##0.00', F.AsFloat) + ' L');
+        S := Juntar(S, Campo('Posto'));
+        if not D.FieldByName('NumeroViagem').IsNull then
+          S := Juntar(S, 'Viagem ' + Campo('NumeroViagem'));
         Result := Juntar(S, 'R$ ' + FormatFloat('#,##0.00', Valor));
       end;
     8:
@@ -1005,6 +1192,8 @@ begin
         if Campo('Liberacao') = '' then S := Juntar(S, 'Em aberto')
         else S := Juntar(S, 'Conclu' + #237 + 'da');
         S := Juntar(S, Campo('Tipo'));
+        S := Juntar(S, Campo('Servico'));
+        S := Juntar(S, Campo('Oficina'));
         Result := Juntar(S, 'R$ ' + FormatFloat('#,##0.00',
           D.FieldByName('Valor').AsFloat));
       end;
@@ -1268,7 +1457,10 @@ begin
   RecordList.Enabled := not Value and (IDs.Count > 0);
   if PeriodFrom <> nil then PeriodFrom.Enabled := not Value;
   if PeriodTo <> nil then PeriodTo.Enabled := not Value;
-  if CourseFilter <> nil then CourseFilter.Enabled := not Value;
+  if VehicleFilter <> nil then VehicleFilter.Enabled := not Value;
+  if TypeFilter <> nil then TypeFilter.Enabled := not Value;
+  if StatusFilter <> nil then StatusFilter.Enabled := not Value;
+  if ContextFilter <> nil then ContextFilter.Enabled := not Value;
   if BApplyPeriod <> nil then BApplyPeriod.Enabled := not Value;
   if BClearPeriod <> nil then BClearPeriod.Enabled := not Value;
   if BPrintTable <> nil then BPrintTable.Enabled := not Value;
@@ -1545,14 +1737,27 @@ begin
   PeriodoAtivo := False;
   PeriodFrom.Date := EncodeDate(YearOf(Date), 1, 1);
   PeriodTo.Date := Date;
+  SearchBox.OnChange := nil;
+  SearchBox.Clear;
+  SearchBox.OnChange := SearchChanged;
+  if VehicleFilter <> nil then VehicleFilter.OnChange := nil;
+  if TypeFilter <> nil then TypeFilter.OnChange := nil;
+  if StatusFilter <> nil then StatusFilter.OnChange := nil;
+  if ContextFilter <> nil then ContextFilter.OnChange := nil;
+  if VehicleFilter <> nil then VehicleFilter.ItemIndex := 0;
+  if TypeFilter <> nil then TypeFilter.ItemIndex := 0;
+  if StatusFilter <> nil then StatusFilter.ItemIndex := 0;
+  if ContextFilter <> nil then ContextFilter.ItemIndex := 0;
+  if VehicleFilter <> nil then VehicleFilter.OnChange := FilterChanged;
+  if TypeFilter <> nil then TypeFilter.OnChange := FilterChanged;
+  if StatusFilter <> nil then StatusFilter.OnChange := FilterChanged;
+  if ContextFilter <> nil then ContextFilter.OnChange := FilterChanged;
   RefreshList;
 end;
 
-procedure TFrmCadastroBase.PorCurso(Sender: TObject);
+procedure TFrmCadastroBase.FilterChanged(Sender: TObject);
 begin
-  if (CourseFilter = nil) or (CourseFilter.ItemIndex <= 0) then Curso := ''
-  else Curso := CourseFilter.Text;
-  RefreshList;
+  if not IsNew then RefreshList;
 end;
 
 procedure TFrmCadastroBase.Validar(D: TDataSet);
@@ -1891,7 +2096,7 @@ var
     Texto: string;
   begin
     Result := False;
-    if not InPeriod(D) then Exit;
+    if not InPeriod(D) or not FiltersMatch(D) then Exit;
     if CurrentSearch = '' then
     begin
       Result := True;
@@ -1911,8 +2116,34 @@ begin
     H := H + '<p class="small">Per&iacute;odo: ' +
       FormatDateTime('dd/mm/yyyy', DIni) + ' a ' +
       FormatDateTime('dd/mm/yyyy', DFim) + '</p>';
-  if (Tab = 6) and (Curso <> '') then
-    H := H + '<p class="small">Curso: ' + Html(Curso) + '</p>';
+  if CurrentSearch <> '' then
+    H := H + '<p class="small">Busca: ' + Html(SearchBox.Text) + '</p>';
+  if VehicleFilter.ItemIndex > 0 then
+    H := H + '<p class="small">Ve&iacute;culo: ' +
+      Html(VehicleFilter.Text) + '</p>';
+  if TypeFilter.ItemIndex > 0 then
+  begin
+    if Tab = 6 then S := 'Categoria'
+    else if Tab = 7 then S := 'Natureza da despesa'
+    else S := 'Tipo de manuten' + #231 + #227 + 'o';
+    H := H + '<p class="small">' + Html(S) + ': ' +
+      Html(TypeFilter.Text) + '</p>';
+  end;
+  if StatusFilter.ItemIndex > 0 then
+  begin
+    if Tab = 7 then S := 'Combust' + #237 + 'vel'
+    else S := 'Situa' + #231 + #227 + 'o';
+    H := H + '<p class="small">' + Html(S) + ': ' +
+      Html(StatusFilter.Text) + '</p>';
+  end;
+  if ContextFilter.ItemIndex > 0 then
+  begin
+    if Tab = 6 then S := 'Curso'
+    else if Tab = 7 then S := 'Posto'
+    else S := 'Oficina';
+    H := H + '<p class="small">' + Html(S) + ': ' +
+      Html(ContextFilter.Text) + '</p>';
+  end;
   H := H + '<table class="finance"><thead><tr>';
   for I := 1 to T[Tab].FieldCount-1 do
     if (T[Tab].Fields[I].FieldName <> 'Hash') and
@@ -1973,7 +2204,6 @@ begin
   F := AFormClass.CreateNew(nil);
   try
     F.Tab := ATab;
-    Curso := '';
     PeriodoAtivo := False;
     for I := 0 to NT-1 do T[I].Requery;
     F.Perm := Permissao(ATab);

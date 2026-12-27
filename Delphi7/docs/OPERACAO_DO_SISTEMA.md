@@ -44,10 +44,23 @@ podem alterar somente os campos operacionais permitidos de viagens.
 
 ## Filtros e painéis
 
-Nas telas de viagens, despesas e manutenções, informe o período e selecione
-**Aplicar**. As datas inicial e final são inclusivas, mesmo quando um registro
-armazena também o horário. **Limpar** remove o filtro de data. Viagens também
-podem ser filtradas por curso. O relatório tem seu próprio seletor de período.
+Nas telas de viagens, despesas e manutenções, use a busca textual e os quatro
+filtros próprios de cada operação. Viagens podem ser filtradas por veículo,
+categoria, situação e curso; despesas por veículo, natureza (abastecimento,
+pedágio, multa ou outros), combustível e posto; manutenções por veículo, tipo,
+situação da ordem (em aberto/concluída) e oficina. A opção **(Não informado)**
+permite localizar registros incompletos. Os filtros de seleção são aplicados
+imediatamente e podem ser combinados com o período.
+
+Para filtrar datas, informe o início e o fim e selecione **Aplicar**. As datas
+são inclusivas, mesmo quando um registro armazena também o horário. **Limpar
+filtros** remove a busca, o período e os filtros de seleção da tela. O relatório
+gerencial tem seu próprio seletor de período.
+
+**Imprimir tabela** apresenta os mesmos registros filtrados em uma tabela
+simples, com cabeçalho discreto, linhas alternadas e valores numéricos
+alinhados. A impressão é gerada pelo navegador; não é uma exportação para
+arquivo `.xlsx`.
 
 O painel exibe a situação da frota e as viagens em andamento. O painel de
 manutenção mostra ordens em aberto, histórico recente e alertas de troca de

@@ -14,16 +14,26 @@ Faça os testes em uma cópia do banco:
 6. Registre viagem de 100 km e abastecimento de 10 litros para o mesmo veículo
    e período; o consumo esperado é 10,00 km/l, desde que não haja viagens mais
    recentes elegíveis no histórico.
-7. Teste os filtros de período e curso e confira a tabela impressa.
-8. Teste impressão em papel e em PDF pelo navegador.
-9. Teste backup e restauração somente em cópia do banco.
-10. Em uma cópia de teste, tente excluir um veículo com viagem, despesa ou
+7. Nas viagens, combine veículo, categoria, situação, curso, texto de busca e
+   período; confira que a contagem e a seleção correspondem aos filtros.
+8. Nas despesas, teste separadamente abastecimento, pedágio, multa, outros e
+   valores sem informação, além de combustível, posto, veículo e período.
+   Confirme que uma mesma despesa pode aparecer em cada natureza cujo valor
+   esteja preenchido.
+9. Nas manutenções, filtre veículo, preventiva/corretiva, oficina e situação
+   em aberto/concluída; teste também registros sem oficina/tipo informados.
+10. Use **Limpar filtros** em cada tela e confirme que texto, período e todos
+    os seletores voltam ao estado inicial. Imprima com filtros ativos e confira
+    que a tabela contém exatamente o conjunto exibido na lista.
+11. Teste impressão em papel e em PDF pelo navegador.
+12. Teste backup e restauração somente em cópia do banco.
+13. Em uma cópia de teste, tente excluir um veículo com viagem, despesa ou
     manutenção vinculada; a exclusão deve ser bloqueada. Confirme também que
     filtros e relatórios incluem registros em qualquer horário do último dia.
-11. Em uma cópia de banco legado com viagem sem data prevista de retorno e
+14. Em uma cópia de banco legado com viagem sem data prevista de retorno e
     registro sem data de referência, abra o painel e gere o relatório; a tela
     deve permanecer utilizável e o registro sem data não deve entrar no período.
-12. Em ambiente de teste, simule falta de permissão ou espaço na pasta de
+15. Em ambiente de teste, simule falta de permissão ou espaço na pasta de
     backup; a aplicação deve informar a falha e não confirmar o backup como
     concluído.
 
