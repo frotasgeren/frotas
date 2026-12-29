@@ -14,6 +14,7 @@ type
   private
     FDatabase: TDatabase;
     FModule: TModuleSpec;
+    FLogin: string;
     FRole: string;
     FQuery: TSQLQuery;
     FSource: TDataSource;
@@ -26,19 +27,19 @@ type
     procedure AddRecord(Sender: TObject);
     procedure EditRecord(Sender: TObject);
     procedure DeleteRecord(Sender: TObject);
-    procedure PrintTable(Sender: TObject);
     procedure SetFieldLabels;
     procedure ShowEditor(ARecordID: Int64);
     function RecordExists(const ASQL: string; AParams: TStrings): Boolean;
     function ValidateTrip(ARecordID: Int64; AValues: TStrings): Boolean;
     function SaveValues(ARecordID: Int64; AValues: TStrings): Boolean;
   public
+    destructor Destroy; override;
     procedure Initialize(ADatabase: TDatabase; const AModule: TModuleSpec;
-      const ARole: string);
+      const ALogin, ARole: string);
   end;
 
 procedure OpenModule(ADatabase: TDatabase; const AModule: TModuleSpec;
-  const ARole: string);
+  const ALogin, ARole: string);
 
 implementation
 
@@ -115,7 +116,7 @@ begin
 end;
 
 procedure TModuleForm.Initialize(ADatabase: TDatabase;
-  const AModule: TModuleSpec; const ARole: string);
+  const AModule: TModuleSpec; const ALogin, ARole: string);
 var
   Header, Toolbar, Footer: TPanel;
   TitleLabel, SearchLabel: TLabel;
@@ -123,6 +124,7 @@ var
 begin
   FDatabase := ADatabase;
   FModule := AModule;
+  FLogin := ALogin;
   FRole := ARole;
   FCanEdit := ARole <> 'view';
   Caption := 'Frotas | ' + FModule.Title;
@@ -178,12 +180,6 @@ begin
   FStatus.Anchors := [akLeft, akTop, akRight];
   Button := TButton.Create(Self);
   Button.Parent := Footer;
-  Button.Caption := 'Imprimir';
-  Button.SetBounds(Width - 428, 11, 92, 32);
-  Button.Anchors := [akTop, akRight];
-  Button.OnClick := @PrintTable;
-  Button := TButton.Create(Self);
-  Button.Parent := Footer;
   Button.Caption := 'Excluir';
   Button.SetBounds(Width - 328, 11, 92, 32);
   Button.Anchors := [akTop, akRight];
@@ -220,6 +216,18 @@ begin
   FSource.DataSet := FQuery;
   FGrid.DataSource := FSource;
   RefreshList;
+end;
+
+destructor TModuleForm.Destroy;
+begin
+  if FQuery <> nil then
+  begin
+    if FQuery.Active then FQuery.Close;
+    if FSource <> nil then FSource.DataSet := nil;
+    FDatabase.CloseReadTransaction;
+    FQuery.Free;
+  end;
+  inherited Destroy;
 end;
 
 procedure TModuleForm.SetFieldLabels;
@@ -397,7 +405,7 @@ begin
     if FQuery.Active then FQuery.Close;
     FDatabase.CloseReadTransaction;
     FDatabase.Execute(SQL, Params);
-    FDatabase.WriteAudit(FRole, 'Salvou ' + FModule.TableName);
+    FDatabase.WriteAudit(FLogin, 'Salvou ' + FModule.TableName);
     Result := True;
     if FModule.TableName = 'trips' then
       if (AValues.Values['km_end'] <> '') and
@@ -456,19 +464,13 @@ begin
     if FQuery.Active then FQuery.Close;
     FDatabase.CloseReadTransaction;
     FDatabase.Execute('DELETE FROM ' + FModule.TableName + ' WHERE id=:id', Params);
-    FDatabase.WriteAudit(FRole, 'Excluiu ' + FModule.TableName);
+    FDatabase.WriteAudit(FLogin, 'Excluiu ' + FModule.TableName);
     RefreshList;
   except
     on E: Exception do
       MessageDlg('Nao foi possivel excluir: ' + E.Message, mtError, [mbOK], 0);
   end;
   Params.Free;
-end;
-
-procedure TModuleForm.PrintTable(Sender: TObject);
-begin
-  MessageDlg('A impressao sera disponibilizada apos a revisao dos modelos institucionais.',
-    mtInformation, [mbOK], 0);
 end;
 
 constructor TRecordEditor.Create(ADatabase: TDatabase;
@@ -766,13 +768,13 @@ begin
 end;
 
 procedure OpenModule(ADatabase: TDatabase; const AModule: TModuleSpec;
-  const ARole: string);
+  const ALogin, ARole: string);
 var
   Form: TModuleForm;
 begin
   Form := TModuleForm.CreateNew(nil);
   try
-    Form.Initialize(ADatabase, AModule, ARole);
+    Form.Initialize(ADatabase, AModule, ALogin, ARole);
     Form.ShowModal;
   finally
     Form.Free;

@@ -8,7 +8,7 @@ interface
 uses
   Classes, uDatabase;
 
-procedure ImportLegacyFolder(ADatabase: TDatabase; const AFolder: string;
+procedure ImportLegacyFolder(ADatabase: uDatabase.TDatabase; const AFolder: string;
   out AImported, ASkipped: Integer; AErrors: TStrings);
 
 implementation
@@ -25,7 +25,7 @@ var
   InQuotes: Boolean;
   Value: string;
 begin
-  SetLength(Result, 0);
+  Result := nil;
   Value := '';
   InQuotes := False;
   I := 1;
@@ -52,6 +52,8 @@ begin
       Value := Value + ALine[I];
     Inc(I);
   end;
+  if InQuotes then
+    raise Exception.Create('Campo CSV com aspas sem fechamento.');
   N := Length(Result);
   SetLength(Result, N + 1);
   Result[N] := Value;
@@ -62,6 +64,7 @@ var
   DateValue: TDateTime;
   Number: Double;
   Value: string;
+  FormatSettings: TFormatSettings;
 begin
   Value := Trim(AValue);
   if Value = '' then Exit('#NULL');
@@ -69,7 +72,17 @@ begin
     (AHeader = 'Termino') or (AHeader = 'Entrada') or
     (AHeader = 'Liberacao') then
   begin
-    if not TryStrToDate(Value, DateValue) then
+    FormatSettings := DefaultFormatSettings;
+    FormatSettings.DateSeparator := '/';
+    FormatSettings.ShortDateFormat := 'dd/mm/yyyy';
+    if (Length(Value) = 10) and (Value[5] = '-') and (Value[8] = '-') then
+    begin
+      if not TryEncodeDate(StrToIntDef(Copy(Value, 1, 4), 0),
+        StrToIntDef(Copy(Value, 6, 2), 0),
+        StrToIntDef(Copy(Value, 9, 2), 0), DateValue) then
+        raise Exception.Create('Data invalida: ' + Value);
+    end
+    else if not TryStrToDate(Value, DateValue, FormatSettings) then
       raise Exception.Create('Data invalida: ' + Value);
     Exit(FormatDateTime('yyyy"-"mm"-"dd', DateValue));
   end;
@@ -79,11 +92,19 @@ begin
     (AHeader = 'Multa') or (AHeader = 'Outros') or (AHeader = 'Valor') or
     (Pos('Km', AHeader) > 0) then
   begin
-    Value := StringReplace(Value, '.', '', [rfReplaceAll]);
-    Value := StringReplace(Value, ',', '.', [rfReplaceAll]);
-    if not TryStrToFloat(Value, Number) then
+    if (Pos(',', Value) > 0) and (Pos('.', Value) > 0) then
+    begin
+      Value := StringReplace(Value, '.', '', [rfReplaceAll]);
+      Value := StringReplace(Value, ',', '.', [rfReplaceAll]);
+    end
+    else if Pos(',', Value) > 0 then
+      Value := StringReplace(Value, ',', '.', [rfReplaceAll]);
+    FormatSettings := DefaultFormatSettings;
+    FormatSettings.DecimalSeparator := '.';
+    FormatSettings.ThousandSeparator := #0;
+    if not TryStrToFloat(Value, Number, FormatSettings) then
       raise Exception.Create('Numero invalido em ' + AHeader + ': ' + AValue);
-    Exit(FloatToStr(Number));
+    Exit(FloatToStr(Number, FormatSettings));
   end;
   Result := Value;
 end;
@@ -112,7 +133,7 @@ begin
   else Result := Trim(ARow[I]);
 end;
 
-function FindID(ADatabase: TDatabase; const ATable, AField,
+function FindID(ADatabase: uDatabase.TDatabase; const ATable, AField,
   AValue: string): Int64;
 var
   Query: TSQLQuery;
@@ -133,7 +154,8 @@ begin
   end;
 end;
 
-function SourceImported(ADatabase: TDatabase; const ASourceKey: string): Boolean;
+function SourceImported(ADatabase: uDatabase.TDatabase;
+  const ASourceKey: string): Boolean;
 var
   Query: TSQLQuery;
 begin
@@ -163,10 +185,10 @@ var
 begin
   Value := Cell(AHeaders, ARow, ASourceName);
   if Value <> '' then SetValue(AParams, ATargetName,
-    ConvertField(ASourceName, CP1252ToUTF8(Value)));
+    ConvertField(ASourceName, Value));
 end;
 
-procedure AddRow(ADatabase: TDatabase; const ATable, ASourceKey: string;
+procedure AddRow(ADatabase: uDatabase.TDatabase; const ATable, ASourceKey: string;
   AValues: TStrings);
 var
   Query: TSQLQuery;
@@ -227,7 +249,7 @@ begin
   else if SameText(AFileName, 'Despesas.csv') then Result := 'expenses';
 end;
 
-procedure MapRow(ADatabase: TDatabase; const ATable: string;
+procedure MapRow(ADatabase: uDatabase.TDatabase; const ATable: string;
   const AHeaders, ARow: TStringArray; AValues: TStrings);
 var
   Value, Status, TripNumber: string;
@@ -255,7 +277,7 @@ begin
     MapValue(AValues, AHeaders, ARow, 'UltFreiosKm', 'brake_last_km');
     MapValue(AValues, AHeaders, ARow, 'TrocaFiltrosKm', 'filter_interval');
     MapValue(AValues, AHeaders, ARow, 'UltFiltrosKm', 'filter_last_km');
-    Status := LowerCase(CP1252ToUTF8(Cell(AHeaders, ARow, 'Status')));
+    Status := LowerCase(Cell(AHeaders, ARow, 'Status'));
     if (Status = '') or (Pos('dispon', Status) > 0) then Status := 'Disponivel'
     else if Pos('reserv', Status) > 0 then Status := 'Reservado'
     else if Pos('viagem', Status) > 0 then Status := 'Em viagem'
@@ -279,7 +301,8 @@ begin
     MapValue(AValues, AHeaders, ARow, 'Telefone2', 'phone2');
     MapValue(AValues, AHeaders, ARow, 'Contato', 'contact');
   end
-  else if ATable in ['fuel_stations', 'services', 'causes'] then
+  else if (ATable = 'fuel_stations') or (ATable = 'services') or
+    (ATable = 'causes') then
     MapValue(AValues, AHeaders, ARow, 'Nome', 'name')
   else if ATable = 'trips' then
   begin
@@ -288,11 +311,11 @@ begin
     MapValue(AValues, AHeaders, ARow, 'Termino', 'end_date');
     MapValue(AValues, AHeaders, ARow, 'Saida', 'departure_time');
     MapValue(AValues, AHeaders, ARow, 'Retorno', 'return_time');
-    Value := CP1252ToUTF8(Cell(AHeaders, ARow, 'Veiculo'));
+    Value := Cell(AHeaders, ARow, 'Veiculo');
     RelatedID := FindID(ADatabase, 'vehicles', 'plate', Value);
     if RelatedID = 0 then raise Exception.Create('Veiculo nao localizado: ' + Value);
     SetValue(AValues, 'vehicle_id', IntToStr(RelatedID));
-    Value := CP1252ToUTF8(Cell(AHeaders, ARow, 'Motorista'));
+    Value := Cell(AHeaders, ARow, 'Motorista');
     RelatedID := FindID(ADatabase, 'drivers', 'name', Value);
     if RelatedID = 0 then raise Exception.Create('Motorista nao localizado: ' + Value);
     SetValue(AValues, 'driver_id', IntToStr(RelatedID));
@@ -313,9 +336,10 @@ begin
     MapValue(AValues, AHeaders, ARow, 'AutSTO', 'workshop_authorization');
     MapValue(AValues, AHeaders, ARow, 'Vigilante', 'guard_name');
     MapValue(AValues, AHeaders, ARow, 'SUAP', 'suap_reference');
-    Status := CP1252ToUTF8(Cell(AHeaders, ARow, 'Status'));
+    Status := Cell(AHeaders, ARow, 'Status');
     if Pos('Cancel', Status) > 0 then Status := 'Cancelada'
-    else if Cell(AHeaders, ARow, 'Retorno') <> '' then Status := 'Concluida'
+    else if (Pos('Atendid', Status) > 0) or
+      (Cell(AHeaders, ARow, 'Retorno') <> '') then Status := 'Concluida'
     else if Cell(AHeaders, ARow, 'Saida') <> '' then Status := 'Em andamento'
     else Status := 'Agendada';
     SetValue(AValues, 'status', Status);
@@ -324,11 +348,11 @@ begin
   begin
     MapValue(AValues, AHeaders, ARow, 'Data', 'expense_date');
     MapValue(AValues, AHeaders, ARow, 'NumeroPRIME', 'prime_number');
-    Value := CP1252ToUTF8(Cell(AHeaders, ARow, 'Veiculo'));
+    Value := Cell(AHeaders, ARow, 'Veiculo');
     RelatedID := FindID(ADatabase, 'vehicles', 'plate', Value);
     if RelatedID = 0 then raise Exception.Create('Veiculo nao localizado: ' + Value);
     SetValue(AValues, 'vehicle_id', IntToStr(RelatedID));
-    Value := CP1252ToUTF8(Cell(AHeaders, ARow, 'Posto'));
+    Value := Cell(AHeaders, ARow, 'Posto');
     if Value <> '' then
     begin
       RelatedID := FindID(ADatabase, 'fuel_stations', 'name', Value);
@@ -351,7 +375,7 @@ begin
   end;
 end;
 
-procedure ImportFile(ADatabase: TDatabase; const AFileName: string;
+procedure ImportFile(ADatabase: uDatabase.TDatabase; const AFileName: string;
   out AImported, ASkipped: Integer; AErrors: TStrings);
 var
   Lines: TStringList;
@@ -374,7 +398,7 @@ begin
     for I := 1 to Lines.Count - 1 do
     begin
       if Trim(Lines[I]) = '' then Continue;
-      SourceKey := ExtractFileName(FullPath) + ':' + IntToStr(I + 1);
+      SourceKey := ExpandFileName(FullPath) + ':' + IntToStr(I + 1);
       if SourceImported(ADatabase, SourceKey) then
       begin
         Inc(ASkipped);
@@ -403,7 +427,7 @@ begin
   end;
 end;
 
-procedure ImportLegacyFolder(ADatabase: TDatabase; const AFolder: string;
+procedure ImportLegacyFolder(ADatabase: uDatabase.TDatabase; const AFolder: string;
   out AImported, ASkipped: Integer; AErrors: TStrings);
 const
   Files: array[0..7] of string = (

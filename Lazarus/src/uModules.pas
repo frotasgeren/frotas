@@ -70,6 +70,7 @@ begin
         AddField(Result, 'plate', 'Placa', fkText, True);
         AddField(Result, 'model', 'Modelo', fkText);
         AddField(Result, 'fuel', 'Combustivel', fkText);
+        AddField(Result, 'km_per_liter', 'Consumo medio (km/l)', fkNumber);
         AddField(Result, 'km_current', 'Odometro atual', fkNumber);
         AddField(Result, 'manufacture_year', 'Ano de fabricacao', fkInteger);
         AddField(Result, 'color', 'Cor', fkText);

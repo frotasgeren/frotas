@@ -21,15 +21,14 @@ type
     FVehicleGrid: TDBGrid;
     FVehicleQuery: TSQLQuery;
     FVehicleSource: TDataSource;
-    FGreeting: TLabel;
     procedure OpenModuleClick(Sender: TObject);
     procedure OpenReferenceClick(Sender: TObject);
     procedure RefreshDashboard(Sender: TObject);
-    procedure CreateUserClick(Sender: TObject);
     procedure OpenUsers(Sender: TObject);
     procedure ShowDashboard;
   public
     constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
     procedure Initialize(ADatabase: TDatabase; const ALogin, ARole: string);
   end;
 
@@ -38,7 +37,7 @@ procedure RunFrotas;
 implementation
 
 uses
-  Dialogs, Graphics, StrUtils, uModuleForm;
+  Dialogs, Graphics, StrUtils, uModuleForm, uLegacyImport, uUserManager;
 
 function RoleLabel(const ARole: string): string; forward;
 
@@ -48,7 +47,6 @@ type
     FForm: TForm;
     FLogin: TEdit;
     FPassword: TEdit;
-    FNewPassword: TEdit;
     FConfirmPassword: TEdit;
     FRole: TComboBox;
   public
@@ -174,13 +172,24 @@ begin
   inherited CreateNew(AOwner, 1);
 end;
 
+destructor TMainForm.Destroy;
+begin
+  if FVehicleQuery <> nil then
+  begin
+    if FVehicleQuery.Active then FVehicleQuery.Close;
+    if FVehicleSource <> nil then FVehicleSource.DataSet := nil;
+    FDatabase.CloseReadTransaction;
+    FVehicleQuery.Free;
+  end;
+  inherited Destroy;
+end;
+
 procedure TMainForm.Initialize(ADatabase: TDatabase; const ALogin, ARole: string);
 var
   Header, Nav, Content: TPanel;
   TitleLabel, UserLabel: TLabel;
   Button: TButton;
   I: Integer;
-  Module: TModuleSpec;
   procedure AddNavButton(const ACaption: string; ATag: Integer);
   begin
     Button := TButton.Create(Self);
@@ -191,7 +200,6 @@ var
     Button.Height := 42;
     Button.BorderSpacing.Around := 4;
     Button.OnClick := @OpenModuleClick;
-    Button.Enabled := (FRole <> 'view') or (ATag in [0, 1, 2, 3, 6, 7, 8]);
   end;
 begin
   FDatabase := ADatabase;
@@ -203,7 +211,7 @@ begin
   Height := 790;
   Constraints.MinWidth := 960;
   Constraints.MinHeight := 620;
-  Color := RGBToColor(246, 246, 244);
+  Color := clWhite;
   Font.Name := 'Noto Sans';
   Font.Size := 10;
 
@@ -276,6 +284,7 @@ begin
   FHome := TTabSheet.Create(Self);
   FHome.PageControl := FPages;
   FHome.Caption := 'Visao geral';
+  FHome.Color := clWhite;
   for I := 0 to 3 do
   begin
     FSummary[I] := TLabel.Create(Self);
@@ -366,24 +375,89 @@ begin
   Module := ModuleAt(TButton(Sender).Tag);
   if Module.TableName = '' then Exit;
   FPages.ActivePage := FHome;
-  OpenModule(FDatabase, Module, FRole);
+  OpenModule(FDatabase, Module, FLogin, FRole);
   ShowDashboard;
 end;
 
 procedure TMainForm.OpenReferenceClick(Sender: TObject);
+var
+  Folder: string;
+  ImportedCount, SkippedCount: Integer;
+  Errors: TStringList;
+  ReportForm: TForm;
+  ReportMemo: TMemo;
+  CloseButton: TButton;
 begin
-  MessageDlg('A importacao CSV ainda esta em construcao. Nenhum dado foi alterado.',
-    mtInformation, [mbOK], 0);
-end;
+  if FRole <> 'admin' then
+  begin
+    MessageDlg('Somente um administrador pode importar dados.',
+      mtWarning, [mbOK], 0);
+    Exit;
+  end;
+  if not SelectDirectory('Selecione a pasta dos CSVs legados', '', Folder) then
+    Exit;
+  if MessageDlg('Os registros validos dos arquivos CSV serao adicionados ao ' +
+    'banco. Os arquivos originais nao serao alterados. Continuar?',
+    mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
 
-procedure TMainForm.CreateUserClick(Sender: TObject);
-begin
+  Errors := TStringList.Create;
+  try
+    try
+      ImportLegacyFolder(FDatabase, Folder, ImportedCount, SkippedCount, Errors);
+      ShowDashboard;
+      ReportForm := TForm.CreateNew(nil);
+      try
+        ReportForm.Caption := 'Resultado da importacao';
+        ReportForm.Position := poScreenCenter;
+        ReportForm.Width := 760;
+        ReportForm.Height := 480;
+        ReportForm.Constraints.MinWidth := 540;
+        ReportForm.Constraints.MinHeight := 360;
+        ReportMemo := TMemo.Create(ReportForm);
+        ReportMemo.Parent := ReportForm;
+        ReportMemo.Align := alClient;
+        ReportMemo.ReadOnly := True;
+        ReportMemo.ScrollBars := ssAutoBoth;
+        ReportMemo.Lines.Add('Registros importados: ' + IntToStr(ImportedCount));
+        ReportMemo.Lines.Add('Registros ignorados/com erro: ' +
+          IntToStr(SkippedCount));
+        ReportMemo.Lines.Add('');
+        if Errors.Count = 0 then
+          ReportMemo.Lines.Add('Nenhum erro encontrado.')
+        else
+        begin
+          ReportMemo.Lines.Add('Detalhes:');
+          ReportMemo.Lines.AddStrings(Errors);
+        end;
+        CloseButton := TButton.Create(ReportForm);
+        CloseButton.Parent := ReportForm;
+        CloseButton.Align := alBottom;
+        CloseButton.Height := 36;
+        CloseButton.Caption := 'Fechar';
+        CloseButton.ModalResult := mrOk;
+        ReportForm.ShowModal;
+      finally
+        ReportForm.Free;
+      end;
+    except
+      on E: Exception do
+        MessageDlg('A importacao foi interrompida: ' + E.Message,
+          mtError, [mbOK], 0);
+    end;
+  finally
+    Errors.Free;
+  end;
 end;
 
 procedure TMainForm.OpenUsers(Sender: TObject);
 begin
-  MessageDlg('Administracao de usuarios sera incluida na proxima etapa.',
-    mtInformation, [mbOK], 0);
+  if FRole <> 'admin' then
+  begin
+    MessageDlg('Somente um administrador pode gerenciar usuarios.',
+      mtWarning, [mbOK], 0);
+    Exit;
+  end;
+  OpenUserManager(FDatabase, FLogin);
 end;
 
 procedure RunFrotas;

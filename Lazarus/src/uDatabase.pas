@@ -120,7 +120,7 @@ const
     'CREATE TABLE IF NOT EXISTS vehicles (' +
       'id INTEGER PRIMARY KEY AUTOINCREMENT, vehicle_type TEXT NOT NULL,' +
       'make TEXT, plate TEXT NOT NULL UNIQUE COLLATE NOCASE, model TEXT,' +
-      'fuel TEXT, km_current REAL, manufacture_year INTEGER, color TEXT,' +
+      'fuel TEXT, km_per_liter REAL, km_current REAL, manufacture_year INTEGER, color TEXT,' +
       'ipva_status TEXT, insurance_status TEXT, gas_kit_status TEXT,' +
       'oil_interval REAL, oil_last_km REAL, tire_interval REAL, tire_last_km REAL,' +
       'brake_interval REAL, brake_last_km REAL, filter_interval REAL, filter_last_km REAL,' +
@@ -173,6 +173,7 @@ const
 var
   I: Integer;
   Query: TSQLQuery;
+  HasKmPerLiter: Boolean;
 begin
   CloseReadTransaction;
   FTransaction.StartTransaction;
@@ -184,8 +185,23 @@ begin
         Query.SQL.Text := Statements[I];
         Query.ExecSQL;
       end;
+      Query.SQL.Text := 'PRAGMA table_info(vehicles)';
+      Query.Open;
+      HasKmPerLiter := False;
+      while not Query.EOF do
+      begin
+        if SameText(Query.FieldByName('name').AsString, 'km_per_liter') then
+          HasKmPerLiter := True;
+        Query.Next;
+      end;
+      Query.Close;
+      if not HasKmPerLiter then
+      begin
+        Query.SQL.Text := 'ALTER TABLE vehicles ADD COLUMN km_per_liter REAL';
+        Query.ExecSQL;
+      end;
       Query.SQL.Text :=
-        'INSERT OR IGNORE INTO schema_version(version) VALUES (1)';
+        'INSERT OR IGNORE INTO schema_version(version) VALUES (1),(2)';
       Query.ExecSQL;
       FTransaction.Commit;
     except
@@ -244,6 +260,8 @@ var
 begin
   if Trim(ALogin) = '' then
     raise Exception.Create('Informe o login.');
+  if Length(APassword) < 12 then
+    raise Exception.Create('A senha deve ter pelo menos 12 caracteres.');
   if (ARole <> 'view') and (ARole <> 'edit') and (ARole <> 'admin') then
     raise Exception.Create('Nivel de acesso invalido.');
   CloseReadTransaction;

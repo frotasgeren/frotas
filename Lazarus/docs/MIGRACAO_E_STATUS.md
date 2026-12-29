@@ -18,25 +18,45 @@
 
 | Area | Estado |
 | --- | --- |
-| Projeto Lazarus/LCL e banco SQLite | Implementado; build precisa ser validado |
-| Esquema com FKs e transacoes | Implementado |
+| Projeto Lazarus/LCL e banco SQLite | Compila com Lazarus 3.0/FPC 3.2.2 em Linux GTK2 |
+| Esquema com FKs, transacoes e upgrade sem perda de dados | Implementado; teste de upgrade v1 para v2 |
 | Hash de senha PBKDF2 com OpenSSL | Implementado; requer `libcrypto` compatível |
-| Configuracao da primeira conta e login | Implementado |
+| Configuracao inicial e login | Implementado; senha minima de 12 caracteres |
 | Consulta e CRUD das 9 tabelas operacionais | Implementado no formulario compartilhado |
 | Filtros de texto e painel inicial | Implementado |
 | Regras de viagem, status e manutencao aberta | Implementacao inicial; precisa teste funcional |
-| Administracao de usuarios/permissoes | Pendente |
-| Migracao CSV/Access, PRIME, backup | Pendente; nao executar implicitamente |
-| Relatorios, impressao e autorizacao formal | Pendente |
+| Administracao de usuarios | Implementada na interface; protecao do ultimo administrador ainda requer teste visual |
+| Importacao dos CSVs reconhecidos | Implementada e testada em fixture CP1252; nao e migracao do Access/PRIME |
+| Migracao Access/PRIME e backup/restore | Pendente; nao executar implicitamente |
+| Relatorios, impressao e autorizacao formal | Pendente; botao de impressao provisoria removido |
 | Paridade integral com Delphi 7/requisitos institucionais | Pendente |
 
 ## Validacao neste ambiente
 
-Os testes devem incluir compilacao Lazarus, login/setup e senha incorreta,
-restricoes de chaves estrangeiras, CRUD de cada modulo, casos limite de
-viagem/manutencao e execucao com banco vazio. A falta de um ambiente Windows
-nao impede compilar LCL GTK2 no Linux, mas o executavel deve ser compilado
-separadamente para cada plataforma suportada.
+Verificado neste incremento:
 
-Antes de implantacao: completar administracao de usuarios, testar restauracao
-de backup, rever requisitos LGPD e validar regras/documentos com o setor.
+- `lazbuild --pcp=/tmp/frotas-lazarus-config --build-all Lazarus/Frotas.lpi`
+  concluiu sem erros para Linux GTK2.
+- `Lazarus/tests/test_core.lpr` passou em banco temporario: autenticacao e
+  rejeicao de senha fraca, unicidade, foreign keys, consultas com joins,
+  PBKDF2, CSV CP1252 com aspas e caracteres acentuados, decimais/datas
+  brasileiras, relacionamento ausente reportado, reimportacao sem duplicar,
+  upgrade de esquema preservando registro legado.
+- Os testes nao cobrem fluxo visual de todos os formularios, regras de
+  sobreposicao em interface, impressao, Access/PRIME nem restore de backup.
+  Nenhum dado operacional foi usado.
+
+A falta de um ambiente Windows nao impede compilar LCL GTK2 no Linux, mas o
+executavel deve ser compilado separadamente para cada plataforma suportada.
+
+Antes de implantacao: testar visualmente os formularios e permissoes,
+implementar relatorios e backup/restore, rever requisitos LGPD e validar
+regras/documentos com o setor. Faça a primeira conversao em copia do banco e
+dos CSVs; compare contagens, totais e relacionamentos antes de qualquer corte.
+
+## Alteracao de esquema
+
+Esquema v2 acrescenta `vehicles.km_per_liter`. Na inicializacao, a aplicacao
+inspeciona `vehicles` e executa `ALTER TABLE ... ADD COLUMN` somente se a coluna
+nao existir; os registros existentes sao preservados. Ainda assim, mantenha
+backup antes de atualizar uma base usada.

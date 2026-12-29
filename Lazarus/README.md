@@ -24,14 +24,26 @@ sao guardadas com PBKDF2-HMAC-SHA-256, 210.000 iteracoes e sal criptografico.
 - Chaves estrangeiras, restricoes de dados e trilha de auditoria no SQLite.
 - Validacoes iniciais de viagem, sobreposicao de horario, manutencao aberta,
   obrigatoriedade de campos e odometros.
+- Administracao de contas: criar usuario, alterar papel, bloquear/liberar e
+  redefinir senha; a interface impede bloquear/rebaixar o ultimo administrador.
+- Importacao manual dos CSVs reconhecidos, com confirmacao, idempotencia por
+  caminho/linha de origem e lista de linhas rejeitadas. A importacao nao roda
+  automaticamente e nunca escreve nos CSVs originais.
+
+O importador aceita CSV separado por ponto e virgula em CP1252, com campos
+entre aspas e escape de aspas duplas. Uma linha com aspas sem fechamento e
+reportada como erro; campos citados com quebras de linha nao sao suportados.
+Os arquivos reconhecidos sao `Veiculos.csv`, `Motoristas.csv`, `Oficinas.csv`,
+`Postos.csv`, `Servicos.csv`, `Causas.csv`, `Viagens.csv` e `Despesas.csv`.
+Essa conversao nao substitui migracao revisada do banco Access nem integra
+dados PRIME.
 
 ## Estado do trabalho
 
-Esta e uma reconstruicao incremental, nao uma declaracao de paridade completa
-com o prototipo anterior. A administracao de usuarios, conversao dos CSVs
-legados, importacao PRIME, relatorios/impressao, autorizacao institucional,
-backup e testes de aceitacao ainda precisam ser concluidos. A importacao
-automatica nao roda na inicializacao para evitar duplicar ou corromper dados.
+Esta e uma reconstrucao incremental, nao uma declaracao de paridade completa
+com o prototipo anterior. A migracao do Access, importacao PRIME, relatorios/
+impressao, autorizacao institucional, backup/restore e testes de aceitacao
+operacional ainda precisam ser concluidos.
 Consulte [MIGRACAO_E_STATUS.md](docs/MIGRACAO_E_STATUS.md).
 
 SQLite e apropriado para uma instalacao desktop local ou uma instancia
