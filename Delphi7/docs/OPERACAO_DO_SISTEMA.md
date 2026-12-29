@@ -7,9 +7,10 @@ usa o banco local `dados\frotas.mdb`, criado na primeira execução. Para usar
 um banco compartilhado, copie `frotas.ini.exemplo` para `frotas.ini`, ajuste o
 caminho em `[db]` e garanta permissão de gravação aos usuários.
 
-O acesso inicial é `admin` / `admin`; altere a senha na tela **Usuários**.
-Consulte [Status dos requisitos](STATUS_DOS_REQUISITOS.md) antes de usar dados
-pessoais ou declarar o sistema pronto para produção.
+O acesso inicial é `admin` / `admin`; no primeiro acesso, defina uma senha
+substituta com pelo menos 8 caracteres. Contas já alteradas não recebem essa
+solicitação. Consulte [Status dos requisitos](STATUS_DOS_REQUISITOS.md) antes
+de usar dados pessoais ou declarar o sistema pronto para produção.
 
 ## Navegação
 
@@ -50,8 +51,9 @@ armazena também o horário. **Limpar** remove o filtro de data. Viagens também
 podem ser filtradas por curso. O relatório tem seu próprio seletor de período.
 
 O painel exibe a situação da frota e as viagens em andamento. O painel de
-manutenção mostra ordens em aberto, histórico recente e alertas de troca de
-óleo, pneus, freios e filtros, conforme os intervalos cadastrados. A
+manutenção mostra ordens em aberto, histórico recente, intervalos configurados
+e alertas de troca de óleo, pneus, freios e filtros, conforme os intervalos
+cadastrados. A
 disponibilidade é atualizada ao abrir a tela e a cada 30 segundos. Como o
 sistema usa Access sem servidor, isso não equivale a uma atualização
 instantânea central entre várias estações.

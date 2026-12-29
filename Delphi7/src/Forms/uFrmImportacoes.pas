@@ -144,6 +144,13 @@ begin
       CabecalhoEncontrado := False;
       LinhaCab := -1;
       Separador := ';';
+      IndDia := -1;
+      IndMes := -1;
+      IndVeiculo := -1;
+      IndTipo := -1;
+      IndServico := -1;
+      IndCausa := -1;
+      IndValor := -1;
       for K := 0 to L.Count-1 do
       begin
         for I := 1 to 3 do

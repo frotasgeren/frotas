@@ -368,7 +368,7 @@ begin
     FotoPainel.SetBounds(18, Y, EditorWidth, 100);
     FotoPainel.Anchors := [akLeft, akTop, akRight];
     FotoPainel.BevelOuter := bvLowered;
-    FotoPainel.Color := RGB(244, 246, 244);
+    FotoPainel.Color := CorFundo;
     PhotoPreview := TImage.Create(Self);
     PhotoPreview.Parent := FotoPainel;
     PhotoPreview.SetBounds(8, 8, 112, 82);
@@ -399,7 +399,7 @@ begin
     L.Font.Name := 'Tahoma';
     L.Font.Size := 9;
     L.Font.Style := [fsBold];
-    L.Font.Color := RGB(49, 92, 70);
+    L.Font.Color := CorInstitucional;
     L.SetBounds(18, Y, EditorWidth, 18);
     L.Anchors := [akLeft, akTop, akRight];
     CreateFieldEditor(F, Y + 24, EditorWidth, C, H);
@@ -428,7 +428,7 @@ begin
   ClientHeight := 680;
   if Screen.Height < 760 then ClientHeight := Screen.Height - 80;
   if ClientHeight < 400 then ClientHeight := 400;
-  Color := RGB(244, 246, 244);
+  Color := CorFundo;
   Font.Name := 'Tahoma';
   Font.Size := 9;
   HeaderPanel := TPanel.Create(Self);
@@ -436,7 +436,7 @@ begin
   HeaderPanel.Align := alTop;
   HeaderPanel.Height := 52;
   HeaderPanel.BevelOuter := bvNone;
-  HeaderPanel.Color := RGB(49, 92, 70);
+  HeaderPanel.Color := CorInstitucional;
   L := TLabel.Create(Self);
   L.Parent := HeaderPanel;
   L.Caption := Nomes[Tab];
@@ -450,7 +450,7 @@ begin
   SubTitle.Caption := 'Pesquise um registro, selecione-o para consultar ou use Novo para cadastrar.';
   SubTitle.Font.Name := 'Tahoma';
   SubTitle.Font.Size := 8;
-  SubTitle.Font.Color := RGB(230, 238, 232);
+  SubTitle.Font.Color := RGB(232, 235, 239);
   SubTitle.SetBounds(20, 31, 850, 16);
 
   TopPanel := TPanel.Create(Self);
@@ -458,13 +458,13 @@ begin
   TopPanel.Align := alTop;
   TopPanel.Height := 50;
   TopPanel.BevelOuter := bvNone;
-  TopPanel.Color := RGB(235, 240, 236);
+  TopPanel.Color := CorFundoSecundario;
   CompactLayout := ClientWidth < 950;
   SearchLabel := TLabel.Create(Self);
   SearchLabel.Parent := TopPanel;
   SearchLabel.Caption := 'Buscar:';
   SearchLabel.Font.Style := [fsBold];
-  SearchLabel.Font.Color := RGB(49, 92, 70);
+  SearchLabel.Font.Color := CorInstitucional;
   SearchLabel.SetBounds(12, 15, 45, 18);
   SearchBox := TEdit.Create(Self);
   SearchBox.Parent := TopPanel;
@@ -543,8 +543,8 @@ begin
   ListHeading.Font.Name := 'Tahoma';
   ListHeading.Font.Size := 9;
   ListHeading.Font.Style := [fsBold];
-  ListHeading.Font.Color := RGB(49, 92, 70);
-  ListHeading.Color := RGB(235, 240, 236);
+  ListHeading.Font.Color := CorInstitucional;
+  ListHeading.Color := CorFundoSecundario;
   ListHeading.Transparent := False;
   ListHeading.AutoSize := False;
   ListHeading.Height := 38;
@@ -1094,8 +1094,8 @@ begin
       Area.Right := Area.Left + 52;
       Area.Top := Rect.Top + (Rect.Bottom - Rect.Top - 42) div 2;
       Area.Bottom := Area.Top + 42;
-      Lista.Canvas.Brush.Color := RGB(235, 240, 236);
-      Lista.Canvas.Pen.Color := RGB(210, 218, 212);
+      Lista.Canvas.Brush.Color := CorFundoSecundario;
+      Lista.Canvas.Pen.Color := RGB(220, 223, 227);
       Lista.Canvas.Rectangle(Area);
       Lista.Canvas.Font.Size := 7;
       Lista.Canvas.Font.Style := [];

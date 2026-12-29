@@ -14,6 +14,10 @@ Delphi 7, ADO e Jet.
 
 ## Estrutura do projeto
 
+Consulte também [Auditoria técnica e limites da revisão](AUDITORIA_TECNICA.md)
+para o inventário de módulos, achados estáticos, alterações realizadas e
+validações que dependem do ambiente Windows/Delphi 7.
+
 | Caminho | Responsabilidade |
 | --- | --- |
 | `src/uDados.pas` | Banco Access, esquema, importações e persistência |

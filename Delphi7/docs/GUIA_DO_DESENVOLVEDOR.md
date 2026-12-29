@@ -7,6 +7,8 @@ e usam apenas componentes padrão da VCL.
 
 - [Desenvolvimento e compatibilidade](DESENVOLVIMENTO_DELPHI7.md): ambiente,
   estrutura, edição das telas e convenções do Delphi 7.
+- [Auditoria técnica](AUDITORIA_TECNICA.md): inventário, achados e limites de
+  validação desta revisão.
 - [Dados e regras técnicas](DADOS_E_REGRAS.md): esquema Access, migração,
   permissões, consumo médio e regras de negócio.
 - [Empacotamento](EMPACOTAMENTO.md): geração e conteúdo do ZIP de distribuição.

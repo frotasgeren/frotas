@@ -21,7 +21,7 @@ infraestrutura ou informação ainda não fornecida.
 
 | Requisito | Situação | Observação |
 | --- | --- | --- |
-| RNF01 | Parcial | Senhas são armazenadas como hash MD5 com sal fixo, não criptografadas; não é proteção adequada para produção |
+| RNF01 | Parcial | O primeiro acesso exige trocar a senha inicial por uma senha com pelo menos 8 caracteres; senhas continuam armazenadas como hash MD5 com sal fixo, inadequado para produção |
 | RNF02 | Não implementado | O protótipo não oferece controles suficientes para declarar conformidade com a LGPD |
 | RNF03 | Parcial | Há backup diário ao iniciar o sistema e opção manual; não existe agendamento independente do aplicativo |
 | RNF04 | Parcial | Atualização local temporizada; sincronização instantânea em servidor não existe nesta arquitetura Access |
@@ -38,6 +38,8 @@ infraestrutura ou informação ainda não fornecida.
    implantar uma arquitetura com serviço de dados compartilhado; Access em
    pasta de rede não garante atualização realmente instantânea.
 3. Antes de uso com dados pessoais em produção, substituir o hash legado e
-   realizar avaliação formal de segurança e LGPD.
+   realizar avaliação formal de segurança e LGPD. A exigência de troca da
+   senha inicial reduz o risco de credenciais padrão persistentes, mas não
+   corrige a fragilidade criptográfica do MD5 com sal fixo.
 4. Confirmar no Windows, com Delphi 7, ADO e Jet 4.0, a compilação, a migração
    de um banco existente e a impressão nos navegadores utilizados pelo setor.

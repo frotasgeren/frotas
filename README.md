@@ -5,16 +5,18 @@ Campus Santa Inês. Usa banco Access local ou em pasta compartilhada, sem
 servidor web.
 
 **Atenção:** ainda não está pronto para uso em produção com dados pessoais.
-O acesso inicial é `admin` / `admin` e o armazenamento de senhas usa MD5 com
-sal fixo. Consulte [Status dos requisitos](Delphi7/docs/STATUS_DOS_REQUISITOS.md)
-antes de avaliar o uso institucional.
+O acesso inicial é `admin` / `admin`; no primeiro acesso, o sistema exige a
+troca por uma senha com pelo menos 8 caracteres. O armazenamento de senhas
+continua usando MD5 com sal fixo, uma proteção inadequada para produção.
+Consulte [Status dos requisitos](Delphi7/docs/STATUS_DOS_REQUISITOS.md) antes
+de avaliar o uso institucional.
 
 ## Começar
 
 1. No Windows, extraia o pacote e abra `Delphi7/Frotas.dpr` no Delphi 7.
 2. Compile e execute. O programa cria o banco `dados\frotas.mdb` na primeira
    execução.
-3. Acesse com `admin` / `admin` e altere a senha na tela **Usuários**.
+3. Acesse com `admin` / `admin` e defina uma nova senha na solicitação exibida.
 
 Requer Delphi 7, ADO e o provedor Microsoft Jet OLEDB 4.0. Sem
 `frotas.ini`, o banco é local. Para configurar um banco compartilhado, copie

@@ -3,7 +3,7 @@ interface
 procedure Iniciar;
 implementation
 uses Windows, SysUtils, Classes, Controls, Forms, Dialogs, Graphics, StdCtrls, ExtCtrls,
-  ComCtrls,
+  ComCtrls, DB,
   uDados, uUtilitariosUI, uFrmLogin, uFrmViagens, uFrmVeiculos, uFrmMotoristas,
   uFrmOficinas, uFrmPostos, uFrmServicos, uFrmCausas, uFrmUsuarios,
   uFrmPermissoes, uFrmAuditoria, uFrmDespesas, uFrmManutencoes, uFrmPainel,
@@ -78,6 +78,7 @@ end;
 procedure Iniciar;
 var
   Login, Senha, Destino: string;
+  SenhaInicialAlterada: Boolean;
   F: TFrmMenu;
   Header, Rodape: TPanel;
   Pages: TPageControl;
@@ -96,7 +97,7 @@ var
     B.Font.Name := 'Tahoma';
     B.Font.Size := 9;
     B.Font.Style := [fsBold];
-    B.Font.Color := RGB(49, 92, 70);
+    B.Font.Color := CorInstitucional;
     B.Cursor := crHandPoint;
   end;
   procedure CriarSecao(P: TWinControl; const Texto: string; Y: Integer);
@@ -119,10 +120,11 @@ var
     Titulo.Font.Name := 'Tahoma';
     Titulo.Font.Size := 10;
     Titulo.Font.Style := [fsBold];
-    Titulo.Font.Color := RGB(49, 92, 70);
+    Titulo.Font.Color := CorInstitucional;
     Titulo.SetBounds(26, Y + 2, 760, 22);
   end;
 begin
+  SenhaInicialAlterada := False;
   Carregar;
   Login := '';
   Senha := '';
@@ -138,9 +140,20 @@ begin
     ShowMessage('Acesso negado.');
     Exit;
   end;
+  if T[9].FieldByName('Hash').AsString = Hash('admin') then
+  begin
+    if not AlterarSenhaPadrao(Login) then Exit;
+    SenhaInicialAlterada := True;
+    if not T[9].Locate('Login', Login, [loCaseInsensitive]) then
+    begin
+      ShowMessage('A conta nao foi encontrada apos a troca da senha.');
+      Exit;
+    end;
+  end;
   Usuario := Login;
   Nivel := T[9].FieldByName('Nivel').AsString;
-  Registrar('Login');
+  if SenhaInicialAlterada then Registrar('Login e senha inicial alterada')
+  else Registrar('Login');
   try
     AtualizarMediaKmLFrota;
   except
@@ -163,14 +176,14 @@ begin
     if F.ClientHeight < 420 then F.ClientHeight := 420;
     F.Font.Name := 'Tahoma';
     F.Font.Size := 9;
-    F.Color := RGB(244, 246, 244);
+    F.Color := CorFundo;
 
     Header := TPanel.Create(F);
     Header.Parent := F;
     Header.Align := alTop;
     Header.Height := 58;
     Header.BevelOuter := bvNone;
-    Header.Color := RGB(49, 92, 70);
+    Header.Color := CorInstitucional;
     Titulo := TLabel.Create(F);
     Titulo.Parent := Header;
     Titulo.Caption := 'Controle de Frotas - IF Baiano';
@@ -185,7 +198,7 @@ begin
       'rio: ' + Usuario;
     Subtitulo.Font.Name := 'Tahoma';
     Subtitulo.Font.Size := 8;
-    Subtitulo.Font.Color := RGB(230, 238, 232);
+    Subtitulo.Font.Color := RGB(232, 235, 239);
     Subtitulo.SetBounds(20, 33, 700, 16);
 
     Rodape := TPanel.Create(F);
@@ -232,7 +245,7 @@ begin
       Conteudo[I].Parent := Pagina[I];
       Conteudo[I].Align := alClient;
       Conteudo[I].BevelOuter := bvNone;
-      Conteudo[I].Color := RGB(244, 246, 244);
+      Conteudo[I].Color := CorFundo;
     end;
     Pages.ActivePage := Pagina[0];
 

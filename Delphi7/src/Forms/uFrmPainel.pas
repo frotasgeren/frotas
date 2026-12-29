@@ -99,7 +99,7 @@ begin
   ClientHeight := 620;
   if Screen.Height < 700 then ClientHeight := Screen.Height - 80;
   if ClientHeight < 420 then ClientHeight := 420;
-  Color := RGB(244, 246, 244);
+  Color := CorFundo;
   Font.Name := 'Tahoma';
   Font.Size := 9;
   if ExibirManutencao then Caption := 'Painel de manuten' + #231 + #227 + 'o'
@@ -110,7 +110,7 @@ begin
   Cabecalho.Align := alTop;
   Cabecalho.Height := 56;
   Cabecalho.BevelOuter := bvNone;
-  Cabecalho.Color := RGB(49, 92, 70);
+  Cabecalho.Color := CorInstitucional;
   Titulo := TLabel.Create(Self);
   Titulo.Parent := Cabecalho;
   Titulo.Font.Name := 'Tahoma';
@@ -124,7 +124,7 @@ begin
   Texto.Parent := Cabecalho;
   Texto.Font.Name := 'Tahoma';
   Texto.Font.Size := 8;
-  Texto.Font.Color := RGB(230, 238, 232);
+  Texto.Font.Color := RGB(232, 235, 239);
   if ExibirManutencao then
     Texto.Caption := 'Intervalos de troca, ordens em aberto e manuten' + #231 +
     #245 + 'es conclu' + #237 + 'das.'
@@ -138,7 +138,7 @@ begin
   ResumoPainel.Align := alTop;
   ResumoPainel.Height := 76;
   ResumoPainel.BevelOuter := bvNone;
-  ResumoPainel.Color := RGB(244, 246, 244);
+  ResumoPainel.Color := CorFundo;
   for I := 0 to 3 do
   begin
     Cartao := TPanel.Create(Self);
@@ -157,7 +157,7 @@ begin
     ValoresResumo[I].Font.Name := 'Tahoma';
     ValoresResumo[I].Font.Size := 14;
     ValoresResumo[I].Font.Style := [fsBold];
-    ValoresResumo[I].Font.Color := RGB(49, 92, 70);
+    ValoresResumo[I].Font.Color := CorInstitucional;
     ValoresResumo[I].SetBounds(10, 27, 180, 24);
   end;
   if ExibirManutencao then
@@ -165,7 +165,7 @@ begin
     TitulosResumo[0].Caption := 'Ve' + #237 + 'culos';
     TitulosResumo[1].Caption := 'Ordens em aberto';
     TitulosResumo[2].Caption := 'Trocas vencidas';
-    TitulosResumo[3].Caption := 'Itens monitorados';
+    TitulosResumo[3].Caption := 'Intervalos configurados';
   end
   else
   begin
@@ -213,11 +213,12 @@ end;
 
 procedure TPainelF.Atualizar(Sender: TObject);
 var
-  S, P, PneuStatus, Status, Modelo, KmL: string;
+  S, P, PneuStatus, Status, Modelo, KmL, KmAtualTexto: string;
   FreiosStatus, FiltrosStatus: string;
   Falta, Intervalo, Ultima, Km: Double;
   TotalVeiculos, Disponiveis, EmViagem, EmManutencao,
-    OrdensAbertas, TrocasVencidas: Integer;
+    OrdensAbertas, TrocasVencidas, ItensMonitorados: Integer;
+  KmIncompleto: Boolean;
   Item: TListItem;
   Historico: TADODataSet;
   function Troca(const Rotulo, IntervaloCampo, UltimaCampo: string): string;
@@ -226,6 +227,10 @@ var
     Ultima := T[0].FieldByName(UltimaCampo).AsFloat;
     if Intervalo <= 0 then
       Result := 'Intervalo n' + #227 + 'o configurado'
+    else if T[0].FieldByName('KmAtual').IsNull then
+      Result := 'Od' + #244 + 'metro n' + #227 + 'o informado'
+    else if T[0].FieldByName(UltimaCampo).IsNull then
+      Result := 'Km da ' + #250 + 'ltima troca n' + #227 + 'o informado'
     else
     begin
       Falta := Ultima + Intervalo - Km;
@@ -246,6 +251,7 @@ begin
   EmManutencao := 0;
   OrdensAbertas := 0;
   TrocasVencidas := 0;
+  ItensMonitorados := 0;
   T[0].Requery;
   T[6].Requery;
   T[8].Requery;
@@ -259,32 +265,44 @@ begin
       P := T[0].FieldByName('Placa').AsString;
       Modelo := T[0].FieldByName('Modelo').AsString;
       Km := T[0].FieldByName('KmAtual').AsFloat;
+      if T[0].FieldByName('KmAtual').IsNull then
+        KmAtualTexto := 'N' + #227 + 'o informado'
+      else
+        KmAtualTexto := FormatFloat('0', Km);
       if ExibirManutencao then
       begin
+        if T[0].FieldByName('TrocaOleoKm').AsFloat > 0 then
+          Inc(ItensMonitorados);
+        if T[0].FieldByName('TrocaPneuKm').AsFloat > 0 then
+          Inc(ItensMonitorados);
+        if T[0].FieldByName('TrocaFreiosKm').AsFloat > 0 then
+          Inc(ItensMonitorados);
+        if T[0].FieldByName('TrocaFiltrosKm').AsFloat > 0 then
+          Inc(ItensMonitorados);
         Item := Lista.Items.Add;
         Item.Caption := P;
         Item.SubItems.Add(Modelo);
         Item.SubItems.Add('Troca de ' + #243 + 'leo');
         Item.SubItems.Add(Troca(#211 + 'leo', 'TrocaOleoKm', 'UltOleoKm'));
-        Item.SubItems.Add(Format('Km atual: %.0f', [Km]));
+        Item.SubItems.Add('Km atual: ' + KmAtualTexto);
         Item := Lista.Items.Add;
         Item.Caption := P;
         Item.SubItems.Add(Modelo);
         Item.SubItems.Add('Troca de pneus');
         Item.SubItems.Add(Troca('Pneus', 'TrocaPneuKm', 'UltPneuKm'));
-        Item.SubItems.Add(Format('Km atual: %.0f', [Km]));
+        Item.SubItems.Add('Km atual: ' + KmAtualTexto);
         Item := Lista.Items.Add;
         Item.Caption := P;
         Item.SubItems.Add(Modelo);
         Item.SubItems.Add('Troca de freios');
         Item.SubItems.Add(Troca('Freios', 'TrocaFreiosKm', 'UltFreiosKm'));
-        Item.SubItems.Add(Format('Km atual: %.0f', [Km]));
+        Item.SubItems.Add('Km atual: ' + KmAtualTexto);
         Item := Lista.Items.Add;
         Item.Caption := P;
         Item.SubItems.Add(Modelo);
         Item.SubItems.Add('Troca de filtros');
         Item.SubItems.Add(Troca('Filtros', 'TrocaFiltrosKm', 'UltFiltrosKm'));
-        Item.SubItems.Add(Format('Km atual: %.0f', [Km]));
+        Item.SubItems.Add('Km atual: ' + KmAtualTexto);
       end
       else
       begin
@@ -326,11 +344,16 @@ begin
           (T[0].FieldByName('KmL').AsFloat <= 0) then KmL := 'Sem m' + #233 + 'dia'
         else KmL := FormatFloat('0.00', T[0].FieldByName('KmL').AsFloat) + ' km/l';
         S := Troca(#211 + 'leo', 'TrocaOleoKm', 'UltOleoKm');
+        KmIncompleto := Pos('n' + #227 + 'o informado',
+          AnsiLowerCase(S)) > 0;
         if Pos('Troca necess' + #225 + 'ria', S) > 0 then S := #211 + 'leo'
         else if Pos('Intervalo n' + #227 + 'o configurado', S) > 0 then
           S := 'Configurar intervalo'
         else S := '';
         PneuStatus := Troca('Pneus', 'TrocaPneuKm', 'UltPneuKm');
+        if Pos('n' + #227 + 'o informado',
+          AnsiLowerCase(PneuStatus)) > 0 then
+          KmIncompleto := True;
         if Pos('Troca necess' + #225 + 'ria', PneuStatus) > 0 then
         begin
           if S <> '' then S := S + ', ';
@@ -341,6 +364,11 @@ begin
         if S = '' then S := 'Em dia';
         FreiosStatus := Troca('Freios', 'TrocaFreiosKm', 'UltFreiosKm');
         FiltrosStatus := Troca('Filtros', 'TrocaFiltrosKm', 'UltFiltrosKm');
+        if (Pos('n' + #227 + 'o informado',
+          AnsiLowerCase(FreiosStatus)) > 0) or
+          (Pos('n' + #227 + 'o informado',
+          AnsiLowerCase(FiltrosStatus)) > 0) then
+          KmIncompleto := True;
         if Pos('Troca necess' + #225 + 'ria', FreiosStatus) > 0 then
         begin
           if (S <> '') and (S <> 'Em dia') then S := S + ', ';
@@ -353,6 +381,11 @@ begin
           if S = 'Em dia' then S := '';
           S := S + 'Filtros';
         end;
+        if KmIncompleto then
+        begin
+          if (S = '') or (S = 'Em dia') then S := 'Conferir dados de km'
+          else S := S + ', conferir dados de km';
+        end;
         if TextoIgual(Status, 'Disponivel') then Inc(Disponiveis)
         else if TextoIgual(Status, 'Em viagem') then Inc(EmViagem)
         else if TextoIgual(Status, 'Em manutencao') then Inc(EmManutencao);
@@ -363,7 +396,7 @@ begin
         Item.Caption := P;
         Item.SubItems.Add(Modelo);
         Item.SubItems.Add(Status);
-        Item.SubItems.Add(FormatFloat('0', Km));
+        Item.SubItems.Add(KmAtualTexto);
         Item.SubItems.Add(KmL);
         Item.SubItems.Add(S);
       end;
@@ -417,7 +450,7 @@ begin
     ValoresResumo[0].Caption := IntToStr(TotalVeiculos);
     ValoresResumo[1].Caption := IntToStr(OrdensAbertas);
     ValoresResumo[2].Caption := IntToStr(TrocasVencidas);
-    ValoresResumo[3].Caption := IntToStr(TotalVeiculos * 4);
+    ValoresResumo[3].Caption := IntToStr(ItensMonitorados);
   end
   else
   begin

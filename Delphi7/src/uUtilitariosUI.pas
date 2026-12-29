@@ -1,12 +1,31 @@
 unit uUtilitariosUI;
 interface
-uses Windows, SysUtils, Classes, Controls, Forms, StdCtrls, ShellAPI, uDados;
+uses Windows, SysUtils, Classes, Controls, Forms, Graphics, StdCtrls, ShellAPI,
+  uDados;
 function Botao(F: TForm; P: TWinControl; const S: string; X, Y, W, H: Integer;
   E: TNotifyEvent): TButton;
+function CorInstitucional: TColor;
+function CorFundo: TColor;
+function CorFundoSecundario: TColor;
 function TextoIgual(const A, B: string): Boolean;
 function Html(const S: string): string;
 procedure Imprimir(const Nome, Conteudo: string);
 implementation
+function CorInstitucional: TColor;
+begin
+  Result := RGB(38, 57, 79);
+end;
+
+function CorFundo: TColor;
+begin
+  Result := RGB(246, 246, 244);
+end;
+
+function CorFundoSecundario: TColor;
+begin
+  Result := RGB(238, 240, 242);
+end;
+
 function Botao(F: TForm; P: TWinControl; const S: string; X, Y, W, H: Integer;
   E: TNotifyEvent): TButton;
 begin
@@ -55,13 +74,13 @@ begin
       'h1,h2,h3{color:#111}h1{font-size:15pt}h2{font-size:11pt}' +
       'table{border-collapse:collapse;width:100%;margin:10px 0 16px}' +
       'th,td{border:1px solid #777;padding:5px 6px;text-align:left}' +
-      'th{background:#e8e8e8;color:#111}' +
-      '.finance th{background:#315c46;color:#fff;font-weight:bold}' +
-      '.finance tbody tr:nth-child(even){background:#f2f5f2}' +
+      'th{background:#e8e9eb;color:#111}' +
+      '.finance th{background:#26394f;color:#fff;font-weight:bold}' +
+      '.finance tbody tr:nth-child(even){background:#f3f4f5}' +
       '.finance .num{text-align:right;white-space:nowrap}' +
-      '.finance tfoot th,.finance tfoot td{background:#e5ebe6;' +
-      'font-weight:bold;border-top:2px solid #315c46}' +
-      '.summary{margin:8px 0 14px}.summary th{background:#244834}' +
+      '.finance tfoot th,.finance tfoot td{background:#e9ecef;' +
+      'font-weight:bold;border-top:2px solid #26394f}' +
+      '.summary{margin:8px 0 14px}.summary th{background:#26394f}' +
       '.summary td{text-align:right;font-size:11pt;font-weight:bold}' +
       '.form-row{table-layout:fixed;margin:8px 0 12px}' +
       '.field{height:42px;vertical-align:bottom}' +
@@ -74,9 +93,9 @@ begin
       'padding-bottom:8px;margin:12px 0 16px}' +
       '.small{font-size:9pt;color:#333}' +
       '.chart-cell{min-width:145px}.chart-track{height:12px;width:100%;' +
-      'box-sizing:border-box;background:#e5ebe6;border:1px solid #c8d2ca;' +
+      'box-sizing:border-box;background:#e9ecef;border:1px solid #d2d6da;' +
       'border-radius:2px;overflow:hidden}' +
-      '.chart-fill{height:12px;background:#315c46}' +
+      '.chart-fill{height:12px;background:#26394f}' +
       '.chart-value{display:block;text-align:right;font-size:8pt;' +
       'margin-top:3px;white-space:nowrap}' +
       '.brand-footer{text-align:right;margin:20px 0 0}' +
@@ -90,8 +109,8 @@ begin
       '@media print{@page{size:A4 portrait;margin:14mm}' +
       '@page wide{size:A4 landscape;margin:12mm}' +
       'body{max-width:none;margin:0;padding:0}' +
-      '.finance th,.summary th{background:#e5ebe6;color:#244834;' +
-      'border-bottom:2px solid #315c46}' +
+      '.finance th,.summary th{background:#e9ecef;color:#26394f;' +
+      'border-bottom:2px solid #26394f}' +
       '.chart-track{background:#fff;border-color:#7d8b80}' +
       '.chart-fill{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
       'a{color:inherit;text-decoration:none}.no-print{display:none!important}' +

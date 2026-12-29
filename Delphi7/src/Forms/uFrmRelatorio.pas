@@ -29,7 +29,7 @@ begin
     F.ClientHeight := 145;
     F.Font.Name := 'Tahoma';
     F.Font.Size := 9;
-    F.Color := clBtnFace;
+    F.Color := CorFundo;
     Rotulo := TLabel.Create(F);
     Rotulo.Parent := F;
     Rotulo.Caption := 'Data inicial';
